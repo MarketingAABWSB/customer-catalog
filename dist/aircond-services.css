@@ -1,0 +1,18 @@
+.aircond-sections{margin:0 0 20px}
+.aircond-sections a{text-decoration:none}
+.aircond-service-page{padding-top:24px}
+.aircond-service-page .pageheading h1{font-size:28px;letter-spacing:-.8px}
+.service-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
+.service-price-panel{min-width:0;padding:20px}
+.service-price-panel h2{font-size:18px;line-height:1.4;margin-bottom:16px}
+.service-price-table{table-layout:fixed}
+.service-price-table th,.service-price-table td{padding:9px 8px;font-size:14px;text-align:right;vertical-align:middle;white-space:normal}
+.service-price-table th{font-size:13px}
+.service-price-table th:first-child,.service-price-table td:first-child{width:24%;text-align:left}
+.service-price-table th span{display:block}
+.service-price-table td:first-child{font-weight:600;color:var(--ink)}
+.service-rate{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-height:36px;padding:6px 7px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.service-rate:hover{background:var(--light);border-color:#b5ceba}
+.service-rate .icon{width:14px;height:14px}
+@media(max-width:1000px){.service-price-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.aircond-service-page .pageheading h1{font-size:24px}.service-price-panel{padding:16px}.service-price-table th,.service-price-table td{padding:8px 3px}.service-price-table th{font-size:12px}.service-price-table th:first-child,.service-price-table td:first-child{width:27%}.service-rate{min-height:40px;padding:6px 4px;font-size:13px}.service-rate .icon{display:none}.service-price-table td:first-child{font-size:13px}}

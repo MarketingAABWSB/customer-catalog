@@ -1,3 +1,4 @@
+import {SERVICE_GROUPS,SERVICE_TYPES} from './aircond-services.mjs';
 const GREEN='#203B34',GRAY='#52675B',LIGHT='#F1F6F2';
 const currency=v=>v==null?'BELUM DIISI':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
 const text=v=>String(v??'').normalize('NFKC').replaceAll('★',' Star');
@@ -45,5 +46,18 @@ export function catalogDefinition(title,products,date,logo,photos){
  return {...base,info:{title:'AWC '+title,author:'Azam Work Construction'},content:[heading(title,date,logo),{text:`${products.length} pilihan | MYR / RM`,bold:true,margin:[0,0,0,8]},{table:{headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,widths:[70,115,'*',85],body:[[headerCell('GAMBAR'),headerCell('MODEL'),headerCell('SPESIFIKASI'),headerCell('JUAL/UNIT',true)],...rows]},layout}]};
 }
 function blob(definition){return new Promise((resolve,reject)=>{try{globalThis.pdfMake.createPdf(definition).getBlob(resolve);}catch(e){reject(e);}});}
+export function servicePricelistDefinition(date,logo){
+ return {...base,info:{title:'AWC Harga Servis & Cucian Aircond',author:'Azam Work Construction'},content:[
+  heading('Servis & cucian aircond',date,logo),
+  ...SERVICE_GROUPS.map(group=>({unbreakable:true,stack:[
+   {text:group.name,fontSize:12,bold:true,margin:[0,10,0,7]},
+   {table:{headerRows:1,dontBreakRows:true,widths:['*',110,110,110],body:[
+    [headerCell('KAPASITI'),...SERVICE_TYPES.map(type=>headerCell(type.name.toUpperCase(),true))],
+    ...group.rows.map(row=>[{text:row.capacity,bold:true},...row.rates.map(rate=>({text:currency(rate),alignment:'right'}))])
+   ]},layout:{...layout,paddingTop:()=>6,paddingBottom:()=>6}}
+  ]}))
+ ]};
+}
+export async function servicePricelistPdf(date){await prepare();return blob(servicePricelistDefinition(date,await photoData('assets/LOGO_AWC.png')));}
 export async function quotationPdf(snapshot){await prepare();return blob(quotationDefinition(snapshot,await photoData('assets/LOGO_AWC.png')));}
 export async function catalogPdf(title,products,date){await prepare();const photos={};await Promise.all(products.filter(p=>p.image).map(async p=>{try{photos[p.id]=await photoData(p.image);}catch{}}));return blob(catalogDefinition(title,products,date,await photoData('assets/LOGO_AWC.png'),photos));}

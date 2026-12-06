@@ -7,6 +7,7 @@ const root=path.resolve('dist');
 const read=f=>JSON.parse(readFileSync(path.join(root,f),'utf8'));
 const cctv=read('cctv.json').products,aircond=read('aircond.json').products;
 const {EXTRAS}=await import('../dist/customer-quote.mjs');
+const {AIRCOND_SERVICES,SERVICE_GROUPS}=await import('../dist/aircond-services.mjs');
 assert.equal(cctv.length,65);assert.equal(aircond.length,70);
 const ids=new Set(),blocked=/^(?:dtp|rrp|packages|supplier.*|.*cost|margin|materialReference|legacyModels|modelCorrections|installerNotes|suggestedPrice|priceStatus|addons)$/i;
 function inspect(value){if(!value||typeof value!=='object')return;for(const [key,item]of Object.entries(value)){assert(!blocked.test(key),'Internal field in customer data: '+key);inspect(item);}}
@@ -26,17 +27,22 @@ for(const p of [...cctv,...aircond]){
  }
 }
 assert.equal(aircond.filter(p=>p.price.amount===null).length,4);
+assert.equal(images,cctv.length+aircond.length,'All catalog products must have a sourced image');
 assert.equal(cctv.filter(p=>p.price.amount===null).length,11);
 assert(cctv.every(p=>p.price.label==='Jual/unit'&&!p.price.url&&!p.price.sourceName));
 assert.equal(cctv.find(p=>p.id==='tapo-c220').price.amount,173.75);
 assert.equal(EXTRAS.length,14);
 assert.deepEqual(EXTRAS.filter(p=>p.price.amount!==null).map(p=>p.price.amount),[120,180,80]);
 EXTRAS.forEach(inspect);
+assert.equal(SERVICE_GROUPS.length,4);assert.equal(AIRCOND_SERVICES.length,45);
+assert.deepEqual(SERVICE_GROUPS.map(group=>group.rows.length),[5,3,3,4]);
+assert.equal(new Set(AIRCOND_SERVICES.map(p=>p.id)).size,45);
+AIRCOND_SERVICES.forEach(p=>{inspect(p);assert.equal(p.sector,'service');assert.equal(p.unit,'unit');assert(Number.isFinite(p.price.amount)&&p.price.amount>0);});
 const html=readFileSync(path.join(root,'index.html'),'utf8');
 for(const [,file]of html.matchAll(/(?:href|src)="([^"]+)"/g))if(!file.startsWith('#')&&!/^[a-z]+:/i.test(file))assert(existsSync(path.join(root,file)),file+' missing');
-for(const file of ['app.js','icons.mjs','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
+for(const file of ['app.js','icons.mjs','aircond-services.mjs','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
 for(const file of ['vendor/pdfmake-0.2.23.min.js','vendor/pdfmake-0.2.23-fonts.js','vendor/pdfmake-LICENSE.txt','vendor/Roboto-LICENSE.txt'])assert(existsSync(path.join(root,file)),file+' missing');
 const walk=dir=>readdirSync(dir).flatMap(name=>{const p=path.join(dir,name);return statSync(p).isDirectory()?walk(p):[p];});
 const files=walk(root);assert(!files.some(f=>/catalog-base\.json|catalog\.json|\.(docx|xlsx|csv)$|[\\/]downloads[\\/]|quote-exports|core\.mjs|customer-ui\.mjs/.test(f)),'Internal files copied into customer build');
 assert(!html.includes('Internal only')&&!html.includes('page-sources')&&!html.includes('page-quote'));
-console.log(`Validated customer build: ${cctv.length} CCTV selling prices, ${aircond.length} aircond HP options, ${images} image-backed records, 14 additional charges and PDF exports. No internal data files.`);
+console.log(`Validated customer build: ${cctv.length} CCTV selling prices, ${aircond.length} aircond HP options, ${images} image-backed records, 45 servicing options, 14 additional charges and PDF exports. No internal data files.`);

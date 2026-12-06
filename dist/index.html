@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="readability.css"><link rel="stylesheet" href="comparison.css">
   <link rel="stylesheet" href="customer.css"><link rel="stylesheet" href="storefront.css">
   <link rel="stylesheet" href="quotation.css">
+  <link rel="stylesheet" href="aircond-services.css">
 </head>
 <body>
   <a class="skip" href="#main">Terus ke katalog</a>
@@ -29,6 +30,7 @@
     <div id="loading" class="loading">Memuatkan katalog…</div>
     <section id="page-catalog" class="page" hidden>
       <div class="pageheading"><div><h1 id="catalog-heading">Pilih CCTV yang sesuai.</h1></div><div class="pageheading-actions"><button class="button outline" data-action="catalog-pdf" aria-label="Muat turun katalog PDF"><span data-icon="download"></span><span class="catalog-action-label">Muat turun katalog PDF</span></button><a class="button dark" href="#enquiry" aria-label="Buka sebut harga"><span data-icon="file"></span><span class="catalog-action-label">Buka sebut harga</span><span id="heading-count" class="count">0</span></a></div></div>
+      <nav id="aircond-sections" class="quick-tabs aircond-sections" aria-label="Bahagian aircond" hidden></nav>
       <div class="overview" aria-label="Ringkasan katalog"><div><strong id="model-stat"></strong><span id="model-stat-label">model</span></div><div><strong id="brand-stat"></strong><span>jenama</span></div></div>
       <div class="catalog-layout">
         <aside id="filter-panel" class="filters" aria-label="Tapis produk">
@@ -47,6 +49,7 @@
       </div>
     </section>
     <section id="page-wiring" class="page" hidden></section>
+    <section id="page-aircond-service" class="page aircond-service-page" hidden></section>
     <section id="page-extras" class="page" hidden></section>
     <section id="page-enquiry" class="page" hidden></section>
     <div id="fatal" class="empty-state" hidden><h1>Katalog belum dapat dimuatkan</h1><p>Sila muat semula halaman.</p><button class="button dark" onclick="location.reload()">Muat semula</button></div>

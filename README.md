@@ -12,7 +12,9 @@ Open http://127.0.0.1:5174. Use `npm test` to check quotation calculations and s
 
 The website files are in `dist/`. They can be served by any static web server. This repository does not contain an automatic deployment workflow or ChatGPT hosting configuration.
 
-The catalog contains 65 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. Available product images are stored locally with official manufacturer source references. Wiring prices remain unset until entered in a quotation.
+The catalog contains 65 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. All product options have locally stored images with official manufacturer source references. Air-conditioning images illustrate the manufacturer series; generic catalog names are not treated as verified model codes. Wiring prices remain unset until entered in a quotation.
+
+Aircond > Servis & cucian lists 45 service prices across Wall Mounted, Ceiling Exposed, Ceiling Cassette and Fan Coil Unit, using the supplied AWC catalog. Customers can add a capacity and cleaning method to a quotation and download the complete service pricelist PDF. Service rates are charged per unit without installation labour.
 
 The catalog reuses the original AWC layout, typography and SVG icons. CCTV filters include brand counts, location, connection, type, resolution and features; quick tabs keep the original All models, Indoor, Outdoor, Solar, 4G, Dual lens and Doorbell order. Customer components use separate styles so the shared catalog appearance remains consistent.
 

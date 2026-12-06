@@ -457,7 +457,7 @@
       "inverter": false,
       "category": "Non-Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/casper-lc.png",
       "price": {
         "amount": 800,
         "label": "Jual/unit",
@@ -468,7 +468,18 @@
       "baseTotal": 1100,
       "summary": "Wall-mounted 1.0HP Non-Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Casper LC Non-Inverter R32 (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://casper-electric.my/product-details/lc-non-inverter-r32-series/",
+      "imageProof": {
+        "sourcePageUrl": "https://casper-electric.my/product-details/lc-non-inverter-r32-series/",
+        "sourceAssetUrl": "https://casper-electric.my/wp-content/uploads/2025/08/LC-36-scaled.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "232c3ad852be96f7866b218ad34c3c3b60e5de07a6233f0d6bfc973216c3ec60",
+        "width": 2560,
+        "height": 1219,
+        "depictedModel": "Casper LC Non-Inverter R32 (series illustration)"
+      }
     },
     {
       "id": "aircond-acson-relek-4-star-10hp",
@@ -1347,7 +1358,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/daikin-ftke.jpg",
       "price": {
         "amount": 2850,
         "label": "Jual/unit",
@@ -1358,7 +1369,18 @@
       "baseTotal": 3250,
       "summary": "Wall-mounted 2.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Pilihan 2.5HP terdapat dalam senarai AWC; kod model rasmi untuk kapasiti ini masih perlu disahkan."
+      "matchNote": "Gambar rasmi siri Daikin FTKE sebagai ilustrasi; tidak mengesahkan kod model khusus kapasiti AWC.",
+      "officialUrl": "https://www.daikin.com.my/wp-json/wp/v2/media?search=ftke&per_page=30",
+      "imageProof": {
+        "sourcePageUrl": "https://www.daikin.com.my/wp-json/wp/v2/media?search=ftke&per_page=30",
+        "sourceAssetUrl": "https://www.daikin.com.my/wp-content/uploads/2025/07/thumb-prod-ftke25.jpg",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "8ad8ce3ad4c786d9bba3fec140b60b1d3ec6bc127774f0ab796cf4b631d79e50",
+        "width": 2560,
+        "height": 1063,
+        "depictedModel": "Daikin FTKE (series illustration)"
+      }
     },
     {
       "id": "aircond-daikin-ftkp-10hp",
@@ -1789,7 +1811,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/topaire-cz3.png",
       "price": {
         "amount": 880,
         "label": "Jual/unit",
@@ -1800,7 +1822,18 @@
       "baseTotal": 1180,
       "summary": "Wall-mounted 1.0HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Topaire CZ3 SmartAir Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+      "imageProof": {
+        "sourcePageUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+        "sourceAssetUrl": "https://topaire.com.my/wp-content/uploads/2026/02/NEW-CZ3-SmartAir-Series-2-2.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "30ce5e6b1f0e0e41ee4b88ffd1f92519b35ae106fcd7b831f9692bec686847d2",
+        "width": 720,
+        "height": 361,
+        "depictedModel": "Topaire CZ3 SmartAir Inverter (series illustration)"
+      }
     },
     {
       "id": "aircond-topaire-inverter-15hp",
@@ -1811,7 +1844,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/topaire-cz3.png",
       "price": {
         "amount": 1150,
         "label": "Jual/unit",
@@ -1822,7 +1855,18 @@
       "baseTotal": 1450,
       "summary": "Wall-mounted 1.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Topaire CZ3 SmartAir Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+      "imageProof": {
+        "sourcePageUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+        "sourceAssetUrl": "https://topaire.com.my/wp-content/uploads/2026/02/NEW-CZ3-SmartAir-Series-2-2.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "30ce5e6b1f0e0e41ee4b88ffd1f92519b35ae106fcd7b831f9692bec686847d2",
+        "width": 720,
+        "height": 361,
+        "depictedModel": "Topaire CZ3 SmartAir Inverter (series illustration)"
+      }
     },
     {
       "id": "aircond-topaire-inverter-20hp",
@@ -1833,7 +1877,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/topaire-cz3.png",
       "price": {
         "amount": 1850,
         "label": "Jual/unit",
@@ -1844,7 +1888,18 @@
       "baseTotal": 2250,
       "summary": "Wall-mounted 2.0HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Topaire CZ3 SmartAir Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+      "imageProof": {
+        "sourcePageUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+        "sourceAssetUrl": "https://topaire.com.my/wp-content/uploads/2026/02/NEW-CZ3-SmartAir-Series-2-2.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "30ce5e6b1f0e0e41ee4b88ffd1f92519b35ae106fcd7b831f9692bec686847d2",
+        "width": 720,
+        "height": 361,
+        "depictedModel": "Topaire CZ3 SmartAir Inverter (series illustration)"
+      }
     },
     {
       "id": "aircond-topaire-inverter-25hp",
@@ -1855,7 +1910,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/topaire-cz3.png",
       "price": {
         "amount": null,
         "label": "Jual/unit",
@@ -1866,7 +1921,18 @@
       "baseTotal": null,
       "summary": "Wall-mounted 2.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Topaire CZ3 SmartAir Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+      "imageProof": {
+        "sourcePageUrl": "https://topaire.com.my/product/cz3-smartair-series/",
+        "sourceAssetUrl": "https://topaire.com.my/wp-content/uploads/2026/02/NEW-CZ3-SmartAir-Series-2-2.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "30ce5e6b1f0e0e41ee4b88ffd1f92519b35ae106fcd7b831f9692bec686847d2",
+        "width": 720,
+        "height": 361,
+        "depictedModel": "Topaire CZ3 SmartAir Inverter (series illustration)"
+      }
     },
     {
       "id": "aircond-aux-inverter-10hp",
@@ -1877,7 +1943,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/aux-m-series.png",
       "price": {
         "amount": 850,
         "label": "Jual/unit",
@@ -1888,7 +1954,20 @@
       "baseTotal": 1150,
       "summary": "Wall-mounted 1.0HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: AUX M-Series Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+      "imageProof": {
+        "sourcePageUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+        "sourceAssetUrl": "https://mws-data.auxair.com/upload/2024-10-16/1729080285954_d5d43e20-8bb6-11ef-84d1-ff76b62551da.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "ca44558b7263a5df92b794616ca907755e00bffd731f49ae489c20c7befa4ac6",
+        "width": 1200,
+        "height": 674,
+        "depictedModel": "AUX M-Series Inverter (series illustration)",
+        "sourceSha256": "4062b8620d7bcfd67619d4deee515a9a8eb56fbd2314de250cf2ba67a43057e0",
+        "assetTransform": "Proportional resize to 1200px maximum edge; manufacturer image content retained."
+      }
     },
     {
       "id": "aircond-aux-inverter-15hp",
@@ -1899,7 +1978,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/aux-m-series.png",
       "price": {
         "amount": 1100,
         "label": "Jual/unit",
@@ -1910,7 +1989,20 @@
       "baseTotal": 1400,
       "summary": "Wall-mounted 1.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: AUX M-Series Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+      "imageProof": {
+        "sourcePageUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+        "sourceAssetUrl": "https://mws-data.auxair.com/upload/2024-10-16/1729080285954_d5d43e20-8bb6-11ef-84d1-ff76b62551da.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "ca44558b7263a5df92b794616ca907755e00bffd731f49ae489c20c7befa4ac6",
+        "width": 1200,
+        "height": 674,
+        "depictedModel": "AUX M-Series Inverter (series illustration)",
+        "sourceSha256": "4062b8620d7bcfd67619d4deee515a9a8eb56fbd2314de250cf2ba67a43057e0",
+        "assetTransform": "Proportional resize to 1200px maximum edge; manufacturer image content retained."
+      }
     },
     {
       "id": "aircond-aux-inverter-20hp",
@@ -1921,7 +2013,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/aux-m-series.png",
       "price": {
         "amount": 1750,
         "label": "Jual/unit",
@@ -1932,7 +2024,20 @@
       "baseTotal": 2150,
       "summary": "Wall-mounted 2.0HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: AUX M-Series Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+      "imageProof": {
+        "sourcePageUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+        "sourceAssetUrl": "https://mws-data.auxair.com/upload/2024-10-16/1729080285954_d5d43e20-8bb6-11ef-84d1-ff76b62551da.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "ca44558b7263a5df92b794616ca907755e00bffd731f49ae489c20c7befa4ac6",
+        "width": 1200,
+        "height": 674,
+        "depictedModel": "AUX M-Series Inverter (series illustration)",
+        "sourceSha256": "4062b8620d7bcfd67619d4deee515a9a8eb56fbd2314de250cf2ba67a43057e0",
+        "assetTransform": "Proportional resize to 1200px maximum edge; manufacturer image content retained."
+      }
     },
     {
       "id": "aircond-aux-inverter-25hp",
@@ -1943,7 +2048,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/aux-m-series.png",
       "price": {
         "amount": 2050,
         "label": "Jual/unit",
@@ -1954,7 +2059,20 @@
       "baseTotal": 2450,
       "summary": "Wall-mounted 2.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: AUX M-Series Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+      "imageProof": {
+        "sourcePageUrl": "https://www.auxair.com/my/en/product/m-series-inverter-air-conditioner.html",
+        "sourceAssetUrl": "https://mws-data.auxair.com/upload/2024-10-16/1729080285954_d5d43e20-8bb6-11ef-84d1-ff76b62551da.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "ca44558b7263a5df92b794616ca907755e00bffd731f49ae489c20c7befa4ac6",
+        "width": 1200,
+        "height": 674,
+        "depictedModel": "AUX M-Series Inverter (series illustration)",
+        "sourceSha256": "4062b8620d7bcfd67619d4deee515a9a8eb56fbd2314de250cf2ba67a43057e0",
+        "assetTransform": "Proportional resize to 1200px maximum edge; manufacturer image content retained."
+      }
     },
     {
       "id": "aircond-lg-inverter-10hp",
@@ -1965,7 +2083,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/lg-classic.jpg",
       "price": {
         "amount": 999,
         "label": "Jual/unit",
@@ -1976,7 +2094,18 @@
       "baseTotal": 1299,
       "summary": "Wall-mounted 1.0HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: LG Dual Inverter Classic S3-Q12JAPWL (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://www.lg.com/my/residential-air-conditioners/single-split-air-conditioners/s3-q12japwl/",
+      "imageProof": {
+        "sourcePageUrl": "https://www.lg.com/my/residential-air-conditioners/single-split-air-conditioners/s3-q12japwl/",
+        "sourceAssetUrl": "https://www.lg.com/content/dam/channel/wcms/my/images/home-air-conditioners/s3-q12japwl_atwgsee_eaml_my_c/gallery/D01.jpg",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "4a4ba05fcfaf3ef166ec7aa28d296209dbfe299b7973b19931dc78c544fff400",
+        "width": 1100,
+        "height": 730,
+        "depictedModel": "LG Dual Inverter Classic S3-Q12JAPWL (series illustration)"
+      }
     },
     {
       "id": "aircond-lg-inverter-15hp",
@@ -1987,7 +2116,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/lg-classic.jpg",
       "price": {
         "amount": 1250,
         "label": "Jual/unit",
@@ -1998,7 +2127,18 @@
       "baseTotal": 1550,
       "summary": "Wall-mounted 1.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: LG Dual Inverter Classic S3-Q12JAPWL (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://www.lg.com/my/residential-air-conditioners/single-split-air-conditioners/s3-q12japwl/",
+      "imageProof": {
+        "sourcePageUrl": "https://www.lg.com/my/residential-air-conditioners/single-split-air-conditioners/s3-q12japwl/",
+        "sourceAssetUrl": "https://www.lg.com/content/dam/channel/wcms/my/images/home-air-conditioners/s3-q12japwl_atwgsee_eaml_my_c/gallery/D01.jpg",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "4a4ba05fcfaf3ef166ec7aa28d296209dbfe299b7973b19931dc78c544fff400",
+        "width": 1100,
+        "height": 730,
+        "depictedModel": "LG Dual Inverter Classic S3-Q12JAPWL (series illustration)"
+      }
     },
     {
       "id": "aircond-casper-hc-10hp",
@@ -2009,7 +2149,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/casper-hc.png",
       "price": {
         "amount": 1080,
         "label": "Jual/unit",
@@ -2020,7 +2160,18 @@
       "baseTotal": 1380,
       "summary": "Wall-mounted 1.0HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Casper HC Inverter R32 (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://casper-electric.my/product-details/hc-inverter-r32-series/",
+      "imageProof": {
+        "sourcePageUrl": "https://casper-electric.my/product-details/hc-inverter-r32-series/",
+        "sourceAssetUrl": "https://casper-electric.my/wp-content/uploads/2022/11/Aircond-Display-Website_HC-Series.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "b3b99c5d4b181eb3b75408802fe14b961d15759e713b6b8e777ab7b5b9de4b01",
+        "width": 630,
+        "height": 300,
+        "depictedModel": "Casper HC Inverter R32 (series illustration)"
+      }
     },
     {
       "id": "aircond-casper-hc-15hp",
@@ -2031,7 +2182,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/casper-hc.png",
       "price": {
         "amount": 1250,
         "label": "Jual/unit",
@@ -2042,7 +2193,18 @@
       "baseTotal": 1550,
       "summary": "Wall-mounted 1.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Casper HC Inverter R32 (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://casper-electric.my/product-details/hc-inverter-r32-series/",
+      "imageProof": {
+        "sourcePageUrl": "https://casper-electric.my/product-details/hc-inverter-r32-series/",
+        "sourceAssetUrl": "https://casper-electric.my/wp-content/uploads/2022/11/Aircond-Display-Website_HC-Series.png",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "b3b99c5d4b181eb3b75408802fe14b961d15759e713b6b8e777ab7b5b9de4b01",
+        "width": 630,
+        "height": 300,
+        "depictedModel": "Casper HC Inverter R32 (series illustration)"
+      }
     },
     {
       "id": "aircond-gree-inverter-10hp",
@@ -2053,7 +2215,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/gree-pure-master.webp",
       "price": {
         "amount": 1350,
         "label": "Jual/unit",
@@ -2064,7 +2226,18 @@
       "baseTotal": 1650,
       "summary": "Wall-mounted 1.0HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Gree Pure Master Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://greemalaysia.com/product/pure-master-inverter/",
+      "imageProof": {
+        "sourcePageUrl": "https://greemalaysia.com/product/pure-master-inverter/",
+        "sourceAssetUrl": "https://greemalaysia.com/wp-content/uploads/2024/08/pure_masterinverter-jpg.webp",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "6600e44811f3971d6590e4ab6d6f6d84ebe7aeec3a1d7b2652af712dc22e7957",
+        "width": 1125,
+        "height": 1125,
+        "depictedModel": "Gree Pure Master Inverter (series illustration)"
+      }
     },
     {
       "id": "aircond-gree-inverter-15hp",
@@ -2075,7 +2248,7 @@
       "inverter": true,
       "category": "Inverter",
       "sector": "aircond",
-      "image": null,
+      "image": "assets/aircond/gree-pure-master.webp",
       "price": {
         "amount": 1650,
         "label": "Jual/unit",
@@ -2086,7 +2259,18 @@
       "baseTotal": 1950,
       "summary": "Wall-mounted 1.5HP Inverter.",
       "modelNote": "Nama siri mengikut katalog AWC. Kod model penuh, penarafan tenaga dan stok perlu disahkan sebelum tempahan.",
-      "matchNote": "Senarai AWC tidak menyertakan kod model penuh. Gambar dan spesifikasi terperinci akan dipadankan selepas kod disahkan."
+      "matchNote": "Ilustrasi siri rasmi pengeluar: Gree Pure Master Inverter (series illustration). Nama dan harga mengikut katalog AWC; bukan pengesahan kod model khusus.",
+      "officialUrl": "https://greemalaysia.com/product/pure-master-inverter/",
+      "imageProof": {
+        "sourcePageUrl": "https://greemalaysia.com/product/pure-master-inverter/",
+        "sourceAssetUrl": "https://greemalaysia.com/wp-content/uploads/2024/08/pure_masterinverter-jpg.webp",
+        "match": "manufacturer_family",
+        "checkedAt": "2026-12-06",
+        "sha256": "6600e44811f3971d6590e4ab6d6f6d84ebe7aeec3a1d7b2652af712dc22e7957",
+        "width": 1125,
+        "height": 1125,
+        "depictedModel": "Gree Pure Master Inverter (series illustration)"
+      }
     }
   ],
   "priceDate": "2026-11-05",

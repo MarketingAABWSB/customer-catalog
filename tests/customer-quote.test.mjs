@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {calculateSelection,EXTRAS} from '../dist/customer-quote.mjs';
 import {normalizeQuote,customProduct} from '../dist/customer-drafts.mjs';
+import {AIRCOND_SERVICES,serviceId} from '../dist/aircond-services.mjs';
 const cctv=JSON.parse(readFileSync(new URL('../dist/cctv.json',import.meta.url),'utf8')).products;
 const aircond=JSON.parse(readFileSync(new URL('../dist/aircond.json',import.meta.url),'utf8')).products;
 const camera=cctv.find(p=>p.id==='tapo-c220'),ac=aircond.find(p=>p.series==='MSGD 3 STAR'&&p.hp===1);
 const wiring={id:'wiring-pending',model:'Wiring',sector:'wiring',price:{amount:null},scope:'Semak tapak'};
-const lookup=id=>[...cctv,...aircond,...EXTRAS,wiring].find(p=>p.id===id);
+const lookup=id=>[...cctv,...aircond,...EXTRAS,...AIRCOND_SERVICES,wiring].find(p=>p.id===id);
 test('CCTV selling amount and additional charge total with aircond labour included once',()=>{
  assert.equal(camera.price.amount,173.75);
  const result=calculateSelection([{id:camera.id,quantity:2},{id:'extra-plug',quantity:1},{id:ac.id,quantity:1}],lookup);
@@ -43,4 +44,18 @@ test('custom draft items preserve names, units and decimal selling quantities',(
  assert.equal(calculateSelection(restored.items,id=>id===product.id?product:lookup(id)).subtotal,87.5);
  assert.equal(normalizeQuote({items:[{...item,sellingRate:null}]},lookup).items[0].sellingRate,null);
  assert.equal(normalizeQuote({items:[{...item,quantity:1.234}]},lookup).items[0].quantity,'');
+});
+
+test('servicing uses its own selling rates with no installation labour and restores in mixed drafts',()=>{
+ const wall=serviceId('wall-mounted','1.0HP','normal'),canvas=serviceId('ceiling-cassette','3.0-3.5HP','canvas'),fcu=serviceId('fcu','12.50HP','chemical');
+ const items=[{id:wall,quantity:2},{id:canvas,quantity:1},{id:fcu,quantity:2},{id:ac.id,quantity:1}];
+ const result=calculateSelection(items,lookup);
+ assert.deepEqual(result.lines.map(l=>l.sellingRate),[80,300,800,1150]);
+ assert.equal(result.complete,true);assert.equal(result.subtotal,3210);
+ const restored=normalizeQuote({items:items.map(item=>({...item,sellingRate:lookup(item.id).sector==='aircond'?1150:lookup(item.id).price.amount}))},lookup);
+ assert.equal(calculateSelection(restored.items,lookup).subtotal,3210);
+ assert.equal(calculateSelection([...restored.items,{id:wiring.id,quantity:1}],lookup).complete,false);
+ const chemical=serviceId('wall-mounted','1.0HP','chemical');
+ const distinct=calculateSelection([{id:wall,quantity:1},{id:chemical,quantity:1}],lookup);
+ assert.equal(distinct.lines.length,2);assert.equal(distinct.subtotal,260);
 });
