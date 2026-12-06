@@ -1,0 +1,39 @@
+.customer-quote-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.customer-quote-main{display:grid;gap:22px;min-width:0}
+.customer-quote-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.customer-quote-fields .full{grid-column:1/-1}
+.quote-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.quote-panel-heading h2{margin:0}
+.quote-panel-heading .textbutton{font-size:14px;flex-shrink:0;text-decoration:none}
+.quote-item-count{font-size:14px;font-weight:400;color:var(--secondary);margin-left:5px}
+.customer-quote-main .selling-line{grid-template-columns:minmax(120px,1fr) 78px 105px 100px 32px;gap:12px}
+.selling-name input,.selling-qty select{width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;padding:9px 8px;background:var(--paper);font-size:15px}
+.selling-name label{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.selling-qty select{font-size:14px;padding:1px 3px;height:22px;margin:-3px 0 -2px}
+.customer-quote-main .extras-chooser{gap:9px;margin-bottom:14px}
+.customer-quote-main .extra-preset{font-size:14px;color:var(--ink);background:var(--paper);padding:10px 12px;text-align:left;min-height:42px}
+.customer-quote-main .extra-preset:hover{background:var(--light);border-color:#b5ceba}
+.customer-quote-main .custom-extra{background:var(--light);font-weight:600}
+.quote-empty{padding:25px 16px;text-align:center;border:1px dashed var(--line);border-radius:8px;color:var(--secondary);font-size:15px}
+.quote-empty .customer-links{justify-content:center;margin-top:18px}
+.quote-empty-label{color:var(--secondary);font-size:14px;padding:14px 0}
+.customer-quote-summary{background:var(--ink);color:white;border-radius:12px;padding:24px;position:sticky;top:20px;min-width:0}
+.customer-quote-summary h2{font-size:21px;line-height:1.5;margin-bottom:9px}
+.customer-quote-summary .selling-summary{padding-top:8px;margin-bottom:22px}
+.customer-quote-summary .selling-summary>div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:10px 0;color:#d3e3db}
+.customer-quote-summary .selling-summary>div>strong{font-size:16px;color:white;white-space:nowrap}
+.customer-quote-summary .selling-summary>.quote-grand-total{display:block;border-top:1px solid #526d60;margin-top:14px;padding-top:18px}
+.customer-quote-summary .selling-summary>.quote-grand-total>strong{display:block;font-size:29px;margin-top:9px;text-align:left}
+.customer-quote-summary .pending-total{color:#fff1ce;background:#425344;font-size:14px;padding:10px 12px}
+.customer-quote-summary .button{font-size:14px;min-height:46px}
+.drafts{gap:12px;margin-top:0}
+.draft-item{padding:15px;gap:18px;min-width:0}
+.draft-item>div:first-child{min-width:0}
+.draft-item strong{display:block;font-size:16px;overflow-wrap:anywhere}
+.draft-item span{display:block;font-size:14px;color:var(--secondary);margin-top:5px;overflow-wrap:anywhere}
+.draft-item small{font-size:13px;color:var(--secondary);line-height:1.6;margin-top:7px}
+.draft-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.draft-actions .button,.draft-actions .textbutton{font-size:14px}
+@media(max-width:1200px){.customer-quote-layout{grid-template-columns:minmax(0,1fr) 290px;gap:20px}.customer-quote-main .selling-line{grid-template-columns:minmax(100px,1fr) 65px 90px 95px 28px;gap:9px}.customer-quote-main .request-card{padding:20px}.customer-quote-summary{padding:20px}.customer-quote-summary .selling-summary>.quote-grand-total>strong{font-size:27px}}
+@media(max-width:1050px){.customer-quote-layout{grid-template-columns:1fr}.customer-quote-summary{position:static}.customer-quote-main .selling-line{grid-template-columns:minmax(120px,1fr) 80px 110px 110px 34px;gap:12px}}
+@media(max-width:800px){.customer-quote-fields{grid-template-columns:1fr}.customer-quote-main .request-card{padding:18px}.quote-panel-heading{align-items:flex-start;gap:10px}.quote-panel-heading h2{font-size:21px}.quote-panel-heading .textbutton{max-width:120px;text-align:right;flex-shrink:1;line-height:1.5}.customer-quote-main .selling-line{grid-template-columns:repeat(3,minmax(0,1fr)) 28px;gap:14px 8px}.customer-quote-main .selling-name{grid-column:1/4;grid-row:1}.customer-quote-main .selling-line .remove{grid-column:4;grid-row:1;margin-top:0}.customer-quote-main .selling-qty{grid-column:1;grid-row:2}.customer-quote-main .selling-rate{grid-column:2;grid-row:2}.customer-quote-main .selling-line-total{grid-column:3/5;grid-row:2}.draft-item{align-items:flex-start;flex-direction:column}.draft-actions{width:100%;justify-content:flex-end}.customer-quote-summary .selling-summary>.quote-grand-total{display:flex;align-items:center}.customer-quote-summary .selling-summary>.quote-grand-total>strong{font-size:25px;text-align:right;margin:0}}

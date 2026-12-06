@@ -1,0 +1,248 @@
+import {EXTRAS,calculateSelection,saleRate,validQuantity} from './customer-quote.mjs';
+import {quoteMarkup,quoteText,quoteSummary} from './customer-quote-ui.mjs';
+import {newQuote,newId,customProduct,normalizeQuote,CUSTOM_UNITS} from './customer-drafts.mjs';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null?'Harga ikut sebut harga':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
+const date=v=>v?new Date(v+'T12:00:00+08:00').toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}):'';
+const safeLink=(url,label)=>/^https:\/\//.test(url||'')?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`:'';
+const svg=(kind='aircond')=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${kind==='wiring'?'<path d="M19 7v12m12-12v12M13 19h24v9a12 12 0 0 1-12 12v5a9 9 0 0 0 18 0v-9M39 27h8v9h-8z"/>':'<rect x="6" y="14" width="52" height="26" rx="5"/><path d="M10 31h44M17 36h30M21 46v8m11-8v11m11-11v8M45 22h6"/>'}</svg>`;
+let products=[],sector='cctv',currentPage='cctv',query='',quick='Semua',filters={},sort='recommended',view='grid',page=1,pageSize=12,compare=[],storageAvailable=true;
+const initialQuote=newQuote();
+let selection=[],customer=initialQuote.customer,quoteReference=initialQuote.reference,draftId=initialQuote.id,drafts=[];
+const storageKey='awc-customer-selling-quote-v2';
+const draftsKey='awc-customer-drafts-v1';
+let toastTimer;
+const find=id=>products.find(p=>p.id===id)||customProduct(selection.find(item=>item.id===id));
+const wiring=[
+ {id:'wiring-plug',model:'Plug point tambahan',summary:'Point soket dari punca yang sesuai, mengikut kedudukan dan laluan kabel di tapak.',scope:'Bilangan point, jenis soket, punca bekalan, panjang kabel dan laluan conduit disahkan dalam sebut harga.'},
+ {id:'wiring-db',model:'Point dari DB',summary:'Point baharu dari distribution board (DB), tertakluk kepada semakan kapasiti dan laluan.',scope:'Punca di DB, keperluan perlindungan litar, laluan dan panjang kabel dinilai semasa lawatan tapak.'},
+ {id:'wiring-aircond',model:'Point aircond & water heater',summary:'Pendawaian untuk lokasi aircond atau pemanas air, mengikut keperluan peralatan.',scope:'Jenis peralatan, lokasi, kapasiti litar dan bahan yang sesuai disahkan sebelum kerja.'},
+ {id:'wiring-check',model:'Pemeriksaan & troubleshooting',summary:'Pemeriksaan masalah bekalan, soket atau pendawaian sebelum skop pembaikan ditentukan.',scope:'Nyatakan simptom dan lokasi. Kerja pembaikan serta bahan hanya dibuat selepas skop dan harga dipersetujui.'}
+].map(p=>({...p,sector:'wiring',brand:'AWC',category:'Wiring',price:{amount:null,label:'Harga ikut sebut harga'}}));
+const cctvSpecLabels={resolution:'Resolusi',connectivity:'Sambungan',power:'Bekalan kuasa',storage:'Storan',nightVision:'Penglihatan malam',audio:'Audio',ai:'Pengesanan',coverage:'Liputan',lens:'Lensa',frameRate:'Kadar bingkai',protocols:'Protokol',weather:'Kegunaan & cuaca'};
+function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3300);}
+function restore(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('awc-customer-enquiry-v1')||'null');
+  const current=normalizeQuote(stored,id=>products.find(p=>p.id===id));if(current)applyQuote(current);
+ }catch{storageAvailable=false;}
+ try{const stored=JSON.parse(localStorage.getItem(draftsKey)||'[]');if(Array.isArray(stored)){const seen=new Set();drafts=stored.map(q=>normalizeQuote(q,id=>products.find(p=>p.id===id))).filter(q=>q&&!seen.has(q.id)&&seen.add(q.id));}}catch{storageAvailable=false;}
+}
+function applyQuote(q){selection=structuredClone(q.items);customer={...q.customer};quoteReference=q.reference;draftId=q.id;}
+function storedQuote(){return {id:draftId,reference:quoteReference,customer:{...customer},items:selection.map(item=>({...structuredClone(item),sellingRate:saleRate(item,find(item.id))}))};}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(storedQuote()));}catch{storageAvailable=false;}updateCounts();}
+function hasQuote(){return selection.length||customer.name.trim()||customer.location.trim();}
+function saveDraft(render=true){
+ if(!hasQuote()){if(render)toast('Tambah item atau maklumat pelanggan dahulu.');return true;}
+ const snapshot={...storedQuote(),savedAt:new Date().toISOString()},next=[snapshot,...drafts.filter(q=>q.id!==draftId)];
+ try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;save();if(render){renderEnquiry();toast('Draf disimpan.');}return true;}
+ catch{storageAvailable=false;toast('Draf tidak dapat disimpan.');return false;}
+}
+function startQuote(){if(hasQuote()&&!saveDraft(false))return;applyQuote(newQuote());save();renderEnquiry();toast('Sebut harga baharu.');}
+function loadDraft(id){
+ const target=drafts.find(q=>q.id===id);if(!target)return;
+ if(draftId!==id&&hasQuote()&&!saveDraft(false))return;
+ applyQuote(target);save();renderEnquiry();toast('Draf dibuka.');
+}
+function deleteDraft(id){
+ const next=drafts.filter(q=>q.id!==id);
+ try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;renderEnquiry();toast('Draf dipadam.');}catch{toast('Draf tidak dapat dipadam.');}
+}
+function addCustom(){const id='custom-'+newId();selection.push({id,custom:{name:'Item tambahan',unit:'unit'},quantity:1,sellingRate:null});save();renderEnquiry();$('[data-custom-name="'+id+'"]').focus();}
+function updateCounts(){const n=selection.length;$('#nav-count').textContent=n;$('#heading-count').textContent=n;}
+function add(id){
+ if(!find(id))return;const item=selection.find(x=>x.id===id);
+ const limit=find(id).sector==='extra'?99999:99;if(item&&Number(item.quantity)>=limit){toast('Kuantiti maksimum telah dicapai.');return;}
+ if(item)item.quantity=(Number(item.quantity)||0)+1;else selection.push({id,quantity:1});save();toast('Ditambah ke sebut harga.');
+ if(currentPage==='enquiry')renderEnquiry();
+}
+function sectionProducts(){return products.filter(p=>p.sector===sector);}
+function matches(p){
+ if(query&&!`${p.brand} ${p.model} ${p.category} ${p.summary} ${Object.values(p.specs||{}).join(' ')} ${(p.tags||[]).join(' ')}`.toLowerCase().includes(query.toLowerCase()))return false;
+ if(quick!=='Semua'&&p.category!==quick)return false;
+ for(const [key,values] of Object.entries(filters))if(values.length&&!values.includes(String(p[key])))return false;
+ const min=$('#min-price').value,max=$('#max-price').value;
+ if((min!==''||max!=='')&&p.price.amount==null)return false;
+ if(min!==''&&p.price.amount<Number(min))return false;
+ if(max!==''&&p.price.amount>Number(max))return false;
+ return true;
+}
+function filtered(){
+ const all=sectionProducts().filter(matches);
+ return all.sort((a,b)=>{
+  if(sort.startsWith('price-')){
+   if(a.price.amount==null&&b.price.amount==null)return 0;
+   if(a.price.amount==null)return 1;if(b.price.amount==null)return -1;
+   return sort==='price-low'?a.price.amount-b.price.amount:b.price.amount-a.price.amount;
+  }
+  if(sort==='brand')return a.brand.localeCompare(b.brand)||a.model.localeCompare(b.model,undefined,{numeric:true});
+  if(sort==='model')return a.model.localeCompare(b.model,undefined,{numeric:true});
+  return 0;
+ });
+}
+function filterGroup(key,title,values){return `<div class="filter-group"><h3>${esc(title)}</h3>${values.map(value=>`<label class="check-row"><input type="checkbox" data-filter="${key}" value="${esc(value)}" ${(filters[key]||[]).includes(String(value))?'checked':''}><span>${esc(key==='hp'?value+'HP':value)}</span></label>`).join('')}</div>`;}
+function renderFilterGroups(){
+ const ps=sectionProducts();let html=filterGroup('brand','Jenama',[...new Set(ps.map(p=>p.brand))].sort());
+ if(sector==='aircond')html+=filterGroup('hp','Horsepower (HP)',[...new Set(ps.map(p=>p.hp))].sort((a,b)=>a-b));
+ else html+=filterGroup('resolutionLabel','Resolusi',[...new Set(ps.map(p=>p.resolutionLabel))].sort((a,b)=>parseFloat(a)-parseFloat(b)));
+ $('#filter-groups').innerHTML=html;
+ const cats=['Semua',...new Set(ps.map(p=>p.category))];
+ $('#quick-tabs').innerHTML=cats.map(c=>`<button class="quick-tab ${quick===c?'active':''}" data-quick="${esc(c)}" aria-pressed="${quick===c}">${esc(c)}</button>`).join('');
+}
+function resetFilters(){query='';filters={};quick='Semua';page=1;$('#search').value='';$('#min-price').value='';$('#max-price').value='';renderFilterGroups();renderCatalog();}
+function photo(p,detail=false){return p.image?`<img src="${esc(p.image)}" alt="${esc(p.sector==='aircond'?'Gambar siri '+p.brand+' '+p.series:p.model)}" loading="${detail?'eager':'lazy'}" decoding="async">`:`<div class="placeholder-product">${svg(p.sector)}<span>Gambar model belum tersedia</span></div>`;}
+function priceMarkup(p){
+ const q=p.price;return `<div class="customer-price"><strong>Jual/unit</strong><span class="price-amount">${money(q.amount)}</span>${p.sector==='aircond'?`<div class="breakdown"><div><span>Upah asas</span><strong>${money(p.installationLabour)}</strong></div><div><span>Unit + upah asas</span><strong>${p.baseTotal==null?'Sebut harga':money(p.baseTotal)}</strong></div></div>`:''}</div>`;
+}
+function card(p){
+ const chosen=compare.includes(p.id),specs=p.sector==='aircond'?[['Kapasiti',p.hp+'HP'],['Jenis',p.category]]:[['Resolusi',p.resolutionLabel],['Kegunaan',p.category]];
+ return `<article class="product-card ${p.sector==='aircond'?'aircond-card':''} ${chosen?'selected':''}" data-product-id="${esc(p.id)}"><div class="product-visual">${photo(p)}<span class="visual-label">${esc(p.category)}</span><button class="compare-toggle ${chosen?'selected':''}" data-compare="${esc(p.id)}" aria-label="Bandingkan ${esc(p.model)}" aria-pressed="${chosen}">${chosen?'✓':'+'}</button></div><div class="product-info"><p class="product-brand">${esc(p.brand)}</p><button class="product-name" data-detail="${esc(p.id)}">${esc(p.model)}</button><p class="product-description">${esc(p.summary)}</p><div class="spec-grid">${specs.map(([label,value])=>`<div class="card-spec"><span>${esc(label)}: ${esc(value)}</span></div>`).join('')}</div>${priceMarkup(p)}<div class="card-actions"><button class="button details-btn" data-detail="${esc(p.id)}">Lihat butiran</button><button class="button add-btn" data-add="${esc(p.id)}">Tambah pilihan</button></div></div></article>`;
+}
+function renderCatalog(){
+ const all=filtered(),pages=Math.max(1,Math.ceil(all.length/pageSize));page=Math.max(1,Math.min(page,pages));
+ const visible=all.slice((page-1)*pageSize,page*pageSize);
+ $('#products').innerHTML=visible.map(card).join('');$('#products').classList.toggle('list',view==='list');$('#empty').hidden=all.length>0;
+ $('#result-count').textContent=`${all.length} ${sector==='aircond'?'pilihan HP':'model'}`;
+ const chips=[];if(query)chips.push(['search',query]);if(quick!=='Semua')chips.push(['quick',quick]);
+ for(const [key,values] of Object.entries(filters))for(const v of values)chips.push([key,v]);
+ if($('#min-price').value)chips.push(['min','Min RM '+$('#min-price').value]);if($('#max-price').value)chips.push(['max','Max RM '+$('#max-price').value]);
+ $('#active-filters').innerHTML=chips.map(([key,value])=>`<button class="filter-chip" data-clear="${key}" data-value="${esc(value)}" aria-label="Buang tapisan ${esc(value)}">${esc(value)} ×</button>`).join('');
+ $('#filter-count').textContent=chips.length?`(${chips.length})`:'';$('#mobile-filter-count').hidden=!chips.length;$('#mobile-filter-count').textContent=chips.length;$('#filter-result-count').textContent=all.length;
+ const start=all.length?(page-1)*pageSize+1:0;
+ $('#catalog-pagination').innerHTML=all.length?`<nav class="pagination" aria-label="Halaman katalog"><span class="pagination-range">${start}–${Math.min(page*pageSize,all.length)} daripada ${all.length}</span><label class="pagination-size">Setiap halaman<select id="page-size" aria-label="Bilangan pilihan setiap halaman">${[12,24,48].map(n=>`<option ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><div class="pagination-buttons"><button data-pager="${page-1}" ${page===1?'disabled':''} aria-label="Halaman sebelumnya">Prev</button>${Array.from({length:pages},(_,i)=>i+1).map(n=>`<button data-pager="${n}" ${page===n?'aria-current="page"':''} aria-label="Halaman ${n}">${n}</button>`).join('')}<button data-pager="${page+1}" ${page===pages?'disabled':''} aria-label="Halaman seterusnya">Next</button></div></nav>`:'';
+}
+function openDetails(id){
+ const p=find(id);if(!p||!['cctv','aircond'].includes(p.sector))return;
+ const source=p.imageProof?.sourcePageUrl?.includes('/wp-json/')?p.imageProof.sourceAssetUrl:p.imageProof?.sourcePageUrl||p.officialUrl;
+ const details=p.sector==='aircond'?`<h3>Spesifikasi</h3><div class="spec-table"><div class="spec-row"><strong>Kapasiti</strong><span>${p.hp}HP</span></div><div class="spec-row"><strong>Jenis</strong><span>${esc(p.category)}</span></div><div class="spec-row"><strong>Pemasangan</strong><span>Wall-mounted</span></div></div>`:`<h3>Spesifikasi</h3><div class="spec-table">${Object.entries(cctvSpecLabels).map(([key,label])=>`<div class="spec-row"><strong>${label}</strong><span>${esc(p.specs?.[key]||'-')}</span></div>`).join('')}</div>`;
+ $('#product-detail').innerHTML=`<div class="dialog-top"><h2>${esc(p.model)}</h2><button class="close-btn" data-close="product-dialog" aria-label="Tutup maklumat produk">&times;</button></div><div class="detail-body"><div class="detail-hero"><div class="detail-picture">${photo(p,true)}</div><div><p class="product-brand">${esc(p.brand)} / ${esc(p.category)}</p><p>${esc(p.summary)}</p>${priceMarkup(p)}<button class="button dark" data-add="${esc(p.id)}">Tambah ke sebut harga</button></div></div>${details}<div class="source-links">${safeLink(p.specSourceUrl||p.officialUrl||source,'Spesifikasi rasmi')}${safeLink(p.datasheetUrl,'Datasheet')}</div></div>`;
+ $('#product-dialog').showModal();
+}
+function toggleCompare(id){
+ const p=find(id);if(!p)return;
+ if(compare.includes(id))compare=compare.filter(x=>x!==id);
+ else{
+  if(compare.length&&find(compare[0]).sector!==p.sector){toast('Kosongkan perbandingan sebelum memilih kategori lain.');return;}
+  if(compare.length>=4){toast('Bandingkan sehingga empat pilihan pada satu masa.');return;}compare.push(id);
+ }
+ renderCompareTray();if(['cctv','aircond'].includes(currentPage))renderCatalog();
+}
+function renderCompareTray(){
+ const ps=compare.map(find).filter(Boolean);$('#compare-tray').hidden=!ps.length;
+ $('#compare-tray').innerHTML=`<div class="compare-title">Bandingkan pilihan<small>${ps.length} daripada 4</small></div><div class="tray-products">${ps.map(p=>`<span class="tray-product">${esc(p.model)}<button data-compare="${esc(p.id)}" aria-label="Buang ${esc(p.model)} daripada perbandingan">×</button></span>`).join('')}</div><button class="button mint" data-action="compare" ${ps.length<2?'disabled':''}>Bandingkan</button><button class="tray-clear" data-action="clear-compare">Kosongkan</button>`;
+ document.body.classList.toggle('has-compare',!!ps.length);
+}
+function openCompare(){
+ const ps=compare.map(find).filter(Boolean);if(ps.length<2)return;const ac=ps[0].sector==='aircond';
+ const rows=ac?[['Kapasiti',p=>p.hp+'HP'],['Jenis',p=>p.category],['Jual/unit',p=>money(p.price.amount)],['Upah asas',p=>money(p.installationLabour)],['Unit + upah asas',p=>money(p.baseTotal)]]:[['Jual/unit',p=>money(p.price.amount)],...Object.entries(cctvSpecLabels).map(([key,label])=>[label,p=>p.specs?.[key]||'-'])];
+ $('#compare-content').innerHTML=`<div class="dialog-top"><h2>Bandingkan ${ac?'aircond':'CCTV'}</h2><button class="close-btn" data-close="compare-dialog" aria-label="Tutup perbandingan">&times;</button></div><div class="table-scroll"><table class="compare-table" style="--compare-model-count:${ps.length}"><thead><tr><th>Spesifikasi</th>${ps.map(p=>`<th><div class="compare-product-head">${p.image?photo(p):'<span>Gambar belum tersedia</span>'}<strong>${esc(p.model)}</strong><button class="button dark" data-add="${esc(p.id)}">Tambah pilihan</button></div></th>`).join('')}</tr></thead><tbody>${rows.map(([label,get])=>`<tr><th>${label}</th>${ps.map(p=>`<td>${esc(get(p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ $('#compare-dialog').showModal();
+}
+function renderWiring(){
+ $('#page-wiring').innerHTML=`<div class="pageheading"><h1>Wiring</h1><a class="button dark" href="#enquiry">Buka sebut harga</a></div><div class="wiring-grid">${wiring.map(p=>`<article class="service-card"><span class="service-icon">${svg('wiring')}</span><h2>${esc(p.model)}</h2><p class="quote-only">Harga ikut sebut harga</p><button class="button dark" data-add="${p.id}">Tambah ke sebut harga</button></article>`).join('')}</div>`;
+}
+function quoteSnapshot(){const ordered=[...selection.filter(item=>find(item.id).sector!=='extra'),...selection.filter(item=>find(item.id).sector==='extra')];return {reference:quoteReference,date:new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}),customer:{...customer},calculation:calculateSelection(ordered,find)};}
+function enquiryText(){return quoteText(quoteSnapshot());}
+function renderEnquiry(){$('#page-enquiry').innerHTML=quoteMarkup(quoteSnapshot(),selection,find,{sector,drafts,extras:EXTRAS});}
+function updatePreview(){
+ const snapshot=quoteSnapshot();
+ if($('#enquiry-output'))$('#enquiry-output').value=quoteText(snapshot);
+ if($('#selling-summary'))$('#selling-summary').innerHTML=quoteSummary(snapshot.calculation);
+ for(const line of snapshot.calculation.lines){const el=$$('[data-line-total]').find(el=>el.dataset.lineTotal===line.id);if(el)el.textContent=line.total==null?'Belum diisi':money(line.total);}
+}
+async function copyEnquiry(){
+ try{await navigator.clipboard.writeText(enquiryText());toast('Sebut harga disalin.');}
+ catch{const el=$('#enquiry-output');if(el){el.focus();el.select();}else window.prompt('Salin sebut harga',enquiryText());}
+}
+function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+function downloadEnquiry(){downloadBlob(new Blob([enquiryText()],{type:'text/plain;charset=utf-8'}),'AWC-Sebut-Harga-Pelanggan.txt');toast('Senarai sebut harga dimuat turun.');}
+async function downloadPdf(kind,button){
+ if(kind==='quote'&&!selection.length)return;
+ const snapshot=quoteSnapshot(),catalogProducts=sectionProducts(),catalogSector=sector;
+ const label=button.textContent;button.disabled=true;button.textContent='Menyediakan PDF...';
+ try{
+  const pdf=await import('./customer-pdf.mjs');
+  if(kind==='quote'){downloadBlob(await pdf.quotationPdf(snapshot),snapshot.reference+'.pdf');}
+  else {const title=catalogSector==='aircond'?'Katalog Aircond':'Katalog CCTV';downloadBlob(await pdf.catalogPdf(title,catalogProducts,snapshot.date),'AWC-'+title.replaceAll(' ','-')+'.pdf');}
+  toast('PDF berjaya dimuat turun.');
+ }catch(error){console.error('PDF export failed',error);toast('PDF belum dapat disediakan. Sila cuba lagi.');}
+ finally{button.disabled=false;button.textContent=label;}
+}
+function renderExtras(){
+ $('#page-extras').innerHTML=`<div class="pageheading"><h1>Caj tambahan</h1><a class="button dark" href="#enquiry">Buka sebut harga</a></div><div class="wiring-grid extras-grid">${EXTRAS.map(p=>`<article class="service-card"><span class="service-icon">${svg('wiring')}</span><h2>${esc(p.model)}</h2><p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}">Tambah ke sebut harga</button></article>`).join('')}</div>`;
+}
+function closeFilters(){const d=$('#filter-drawer');if(d.open)d.close();$('#toggle-filters').setAttribute('aria-expanded','false');}
+function syncFilterPosition(){
+ const panel=$('#filter-panel'),drawer=$('#filter-drawer');
+ if(matchMedia('(max-width:800px)').matches){if(panel.parentElement!==drawer)drawer.append(panel);}
+ else{closeFilters();const layout=$('.catalog-layout');if(panel.parentElement!==layout)layout.prepend(panel);}
+}
+function navigate(){
+ const route=location.hash.slice(1),requested=route==='quote'?'enquiry':route==='installation'?'extras':route,allowed=['cctv','aircond','wiring','extras','enquiry'];currentPage=allowed.includes(requested)?requested:'cctv';
+ closeFilters();$$('main>.page').forEach(el=>el.hidden=true);$$('.navitem').forEach(el=>{const active=el.dataset.page===currentPage;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
+ if(['cctv','aircond'].includes(currentPage)){
+  if(sector!==currentPage){sector=currentPage;resetFilters();}
+  const ac=sector==='aircond',ps=sectionProducts();$('#page-catalog').hidden=false;
+  $('#catalog-heading').textContent=ac?'Katalog aircond':'Katalog CCTV';
+  $('#model-stat').textContent=ps.length;$('#model-stat-label').textContent=ac?'pilihan HP':'model';$('#brand-stat').textContent=new Set(ps.map(p=>p.brand)).size;
+  renderFilterGroups();renderCatalog();syncFilterPosition();
+ }else if(currentPage==='wiring'){$('#page-wiring').hidden=false;renderWiring();}
+ else if(currentPage==='extras'){$('#page-extras').hidden=false;renderExtras();}
+ else{$('#page-enquiry').hidden=false;renderEnquiry();}
+ updateCounts();document.title=`AWC | ${ {cctv:'Katalog CCTV',aircond:'Katalog Aircond',wiring:'Servis Wiring',extras:'Caj Tambahan',enquiry:'Sebut Harga'}[currentPage]}`;
+}
+document.addEventListener('click',event=>{
+ const btn=event.target.closest('button');if(!btn)return;
+ if(btn.dataset.add){add(btn.dataset.add);return;}
+ if(btn.dataset.detail){openDetails(btn.dataset.detail);return;}
+ if(btn.dataset.compare){toggleCompare(btn.dataset.compare);return;}
+ if(btn.dataset.close){$('#'+btn.dataset.close)?.close();return;}
+ if(btn.dataset.quick){quick=btn.dataset.quick;page=1;renderFilterGroups();renderCatalog();return;}
+ if(btn.dataset.pager){page=Number(btn.dataset.pager);renderCatalog();$('#products').scrollIntoView({block:'start'});return;}
+ if(btn.dataset.remove){selection=selection.filter(x=>x.id!==btn.dataset.remove);save();renderEnquiry();return;}
+ if(btn.dataset.loadDraft){loadDraft(btn.dataset.loadDraft);return;}
+ if(btn.dataset.deleteDraft){deleteDraft(btn.dataset.deleteDraft);return;}
+ if(btn.dataset.clear){const k=btn.dataset.clear;if(k==='search'){query='';$('#search').value='';}else if(k==='quick')quick='Semua';else if(k==='min')$('#min-price').value='';else if(k==='max')$('#max-price').value='';else filters[k]=(filters[k]||[]).filter(v=>v!==btn.dataset.value);page=1;renderFilterGroups();renderCatalog();return;}
+ if(['reset-filters','empty-reset'].includes(btn.id)){resetFilters();return;}
+ if(btn.id==='toggle-filters'){$('#filter-drawer').showModal();btn.setAttribute('aria-expanded','true');return;}
+ if(['close-filters','show-filter-results'].includes(btn.id)){closeFilters();return;}
+ if(btn.id==='grid-view'||btn.id==='list-view'){view=btn.id==='grid-view'?'grid':'list';for(const v of ['grid','list']){$('#'+v+'-view').classList.toggle('active',view===v);$('#'+v+'-view').setAttribute('aria-pressed',view===v);}renderCatalog();return;}
+ if(btn.dataset.action==='compare')openCompare();
+ if(btn.dataset.action==='clear-compare'){compare=[];renderCompareTray();renderCatalog();}
+ if(btn.dataset.action==='copy-enquiry')copyEnquiry();
+ if(btn.dataset.action==='download-enquiry')downloadEnquiry();
+ if(btn.dataset.action==='quote-pdf')downloadPdf('quote',btn);
+ if(btn.dataset.action==='catalog-pdf')downloadPdf('catalog',btn);
+ if(btn.dataset.action==='save-draft')saveDraft();
+ if(btn.dataset.action==='new-quote')startQuote();
+ if(btn.dataset.action==='custom-extra')addCustom();
+});
+document.addEventListener('change',event=>{
+ const el=event.target;
+ if(el.dataset.filter){const key=el.dataset.filter,values=filters[key]||[];filters[key]=el.checked?[...values,el.value]:values.filter(v=>v!==el.value);page=1;renderCatalog();}
+ if(el.id==='sort'){sort=el.value;page=1;renderCatalog();}
+ if(el.id==='page-size'){pageSize=Number(el.value);page=1;renderCatalog();}
+
+});
+document.addEventListener('input',event=>{
+ const el=event.target;
+ if(el.id==='search'){query=el.value.trim();page=1;renderCatalog();}
+ if(el.id==='min-price'||el.id==='max-price'){page=1;renderCatalog();}
+ if(el.dataset.quantity){const item=selection.find(x=>x.id===el.dataset.quantity);if(item){item.quantity=el.value===''?'':Number(el.value);el.setAttribute('aria-invalid',String(!validQuantity(item.quantity,find(item.id))));save();updatePreview();}}
+ if(el.dataset.sellingRate){const item=selection.find(x=>x.id===el.dataset.sellingRate);if(item){const rate=el.value===''?null:Number(el.value);item.sellingRate=rate!=null&&Number.isFinite(rate)&&rate>=0&&rate<=9999999.99?Math.round(rate*100)/100:null;save();updatePreview();}}
+ if(el.dataset.customer){customer[el.dataset.customer]=el.value;save();updatePreview();}
+ if(el.hasAttribute('data-quote-reference')){quoteReference=el.value;save();}
+ if(el.dataset.customName){const item=selection.find(x=>x.id===el.dataset.customName);if(item?.custom){item.custom.name=el.value.slice(0,200);save();}}
+ if(el.dataset.customUnit){const item=selection.find(x=>x.id===el.dataset.customUnit);if(item?.custom&&CUSTOM_UNITS.includes(el.value)){item.custom.unit=el.value;save();}}
+});
+document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&['cctv','aircond'].includes(currentPage)&&!$('dialog[open]')){event.preventDefault();$('#search').focus();}});
+for(const dialog of $$('dialog')){dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});}
+$('#filter-drawer').addEventListener('close',()=>$('#toggle-filters').setAttribute('aria-expanded','false'));
+window.addEventListener('hashchange',()=>{navigate();window.scrollTo({top:0,behavior:'instant'});});
+window.addEventListener('resize',()=>{if(['cctv','aircond'].includes(currentPage))syncFilterPosition();});
+document.addEventListener('error',event=>{const img=event.target;if(img.tagName==='IMG'&&img.closest('.product-visual,.detail-picture')){const placeholder=document.createElement('div');placeholder.className='placeholder-product';placeholder.textContent='Gambar belum dapat dimuatkan';img.replaceWith(placeholder);}},true);
+try{
+ const responses=await Promise.all(['cctv.json','aircond.json'].map(url=>fetch(url)));if(responses.some(r=>!r.ok))throw Error('Catalog response unavailable');
+ const catalogs=await Promise.all(responses.map(r=>r.json()));products=[...catalogs[0].products,...catalogs[1].products,...wiring,...EXTRAS];restore();$('#loading').hidden=true;navigate();renderCompareTray();
+}catch(error){$('#loading').hidden=true;$('#fatal').hidden=false;console.error('Catalog could not load.');}

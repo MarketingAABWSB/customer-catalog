@@ -1,0 +1,12 @@
+{
+  "name": "awc-customer-catalog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs --port 5174",
+    "preview": "node scripts/dev-server.mjs --port 4174",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/customer-quote.test.mjs"
+  }
+}

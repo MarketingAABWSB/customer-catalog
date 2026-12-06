@@ -1,0 +1,30 @@
+/* Keep wide package tables usable at intermediate widths. */
+.package-table{overflow-x:auto}
+.package-value{overflow-wrap:anywhere}
+.product-sources{margin:0 27px 25px;border:1px solid var(--line);border-radius:10px;background:#fff;scroll-margin-top:110px}
+.product-sources>summary{cursor:pointer;padding:16px;font-size:15px;font-weight:650;color:var(--ink)}
+.product-sources>summary span{display:block;margin-top:4px;font-size:13px;font-weight:400;color:var(--secondary,var(--text));line-height:1.6}
+.product-source-content{padding-top:8px}
+.product-source-content .detail-section{padding:0 16px 20px}
+.product-sources[open]>summary{margin-bottom:12px;border-bottom:1px solid var(--line)}
+
+@media(max-width:640px){
+  .product-dialog{width:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100dvh - 24px)}
+  .product-dialog .dialog-header{padding:16px;gap:12px}
+  .product-dialog .dialog-header h2{overflow-wrap:anywhere}
+  .product-dialog .dialog-header .close-btn{flex-shrink:0;min-width:44px;min-height:44px}
+  .product-dialog .detail-section{padding:0 16px 24px}
+  .product-sources{margin:0 16px 24px}
+  .package-table{border:0;border-radius:0;overflow:visible}
+  .package-table table{display:block;width:100%;min-width:0}
+  .package-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .package-table tbody{display:grid;gap:14px}
+  .package-table tbody tr{display:grid;gap:10px;padding:16px;min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .package-table td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:baseline;gap:12px;padding:0;min-width:0;border:0;font-size:12px;line-height:1.6}
+  .package-table td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:11px}
+  .package-table .package-value{min-width:0;text-align:right}
+  .package-table td:first-child{padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .package-table td:first-child .package-value{font-size:16px;color:var(--ink)}
+  .package-table .package-action{display:block;padding-top:4px}
+  .package-action .button{width:100%;min-height:44px;font-size:12px}
+}

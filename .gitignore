@@ -1,0 +1,14 @@
+node_modules/
+test-results/
+research/
+.openai/
+.sites-runtime/
+.sites-checkout*/
+.env
+.env.*
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.docx
+*.xlsx

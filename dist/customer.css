@@ -1,0 +1,43 @@
+body{font-size:16px}
+.customer-links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 16px}
+.price-disclaimer{padding:16px 20px;border:1px solid var(--line);border-left:4px solid var(--green);background:#f0f7f2;border-radius:8px;margin-bottom:20px;font-size:14px;line-height:1.65}
+.customer-guide{max-width:1120px;margin:auto}
+.customer-guide h2,.installation-customer h2{font-size:24px;margin:24px 0 14px}
+.customer-guide p,.installation-customer p{line-height:1.7}
+.guide-grid,.choice-grid,.install-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.guide-card,.choice-card,.install-card{padding:22px;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0}
+.guide-card h3,.install-card h3{font-size:20px;margin-bottom:10px}
+.guide-card dl,.choice-card dl{margin:0}
+.guide-card dt,.choice-card dt{font-weight:700;margin-top:12px;color:var(--ink)}
+.guide-card dd,.choice-card dd{margin:4px 0 0;color:var(--secondary);line-height:1.65}
+.choice-grid{padding:0 26px 22px;gap:12px}
+.choice-card{padding:16px;background:#f4f8f5}
+.choice-card p{font-size:15px;line-height:1.65;margin-top:6px}
+.customer-price{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.customer-price p{margin-top:8px}
+.customer-price .price-amount{display:block;font-size:24px;font-weight:700;color:var(--ink);margin:7px 0}
+.list .customer-price{grid-column:2;grid-row:auto;min-width:0}
+.list .customer-price small{display:none}
+.list .customer-price p{font-size:13px;margin-top:4px}
+.customer-price small{font-size:13px;display:block;color:var(--secondary);margin-top:5px}
+.product-info .price-labels{display:block;min-height:0;margin-top:16px;font-size:14px}
+.product-info .price-labels span:last-child,.product-info .price-values .rrp-price{display:none}
+.product-info .price-values{display:block;margin-top:7px}
+.product-info .cost-price{font-size:23px;line-height:1.4}
+.product-info .card-price-date{font-size:13px;line-height:1.6;min-height:44px}
+.product-info .product-description{font-size:15px;line-height:1.6}
+.product-grid:not(.list) .product-card{display:flex;flex-direction:column}
+.product-grid:not(.list) .product-visual{flex-shrink:0}
+.product-grid:not(.list) .product-info{display:flex;flex:1;flex-direction:column}
+.product-grid:not(.list) .card-actions{margin-top:auto;padding-top:14px}
+.admin-reference{margin:0 26px 24px;border:1px solid var(--line);border-radius:8px;padding:14px}
+.admin-reference>summary{font-size:14px;font-weight:600;cursor:pointer}
+.admin-reference .detail-section{padding:16px 0 0}
+.installation-customer .table-scroll,.customer-guide .table-scroll{margin:16px 0 24px}
+.installation-customer table,.customer-guide table{width:100%;border-collapse:collapse;background:white}
+.installation-customer th,.installation-customer td,.customer-guide th,.customer-guide td{padding:14px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top;white-space:normal;line-height:1.6}
+.installation-customer th,.customer-guide th{background:#e8f2eb;font-weight:700}
+.installation-customer td small{font-size:13px;display:block;margin-top:7px}
+.internal-installation{margin-top:28px;padding:18px;border:1px solid var(--line);border-radius:10px}
+.internal-installation>summary{font-weight:700;cursor:pointer;margin-bottom:14px}
+@media(max-width:800px){.guide-grid,.choice-grid,.install-grid{grid-template-columns:1fr}.choice-grid{padding:0 18px 18px}.mainnav{overflow-x:auto;justify-content:flex-start;gap:18px}.navitem{flex-shrink:0}.customer-links .button{font-size:14px}.price-disclaimer{padding:14px}.admin-reference{margin:0 18px 18px}.installation-customer table{min-width:550px}.guide-card,.install-card{padding:18px}.customer-guide .pageheading h1,.installation-customer h1{font-size:27px}}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1c3932">
+  <meta name="description" content="Katalog pelanggan Azam Work Construction: CCTV, aircond dan wiring di Kota Bharu, Kubang Kerian dan sekitar Kelantan.">
+  <title>AWC | Katalog Pelanggan</title>
+  <link rel="icon" href="assets/LOGO_AWC.png" type="image/png">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pagination.css">
+  <link rel="stylesheet" href="filters.css"><link rel="stylesheet" href="product-details.css">
+  <link rel="stylesheet" href="readability.css"><link rel="stylesheet" href="comparison.css">
+  <link rel="stylesheet" href="customer.css"><link rel="stylesheet" href="storefront.css">
+  <link rel="stylesheet" href="quotation.css">
+</head>
+<body>
+  <a class="skip" href="#main">Terus ke katalog</a>
+  <header class="topbar">
+    <a class="brand" href="#cctv" aria-label="AWC katalog pelanggan"><span class="awc-logo"><img src="assets/LOGO_AWC.png" alt="Azam Work Construction (AWC)" width="612" height="408"></span></a>
+    <nav class="mainnav" aria-label="Navigasi utama">
+      <a class="navitem active" href="#cctv" data-page="cctv">CCTV</a>
+      <a class="navitem" href="#aircond" data-page="aircond">Aircond</a>
+      <a class="navitem" href="#wiring" data-page="wiring">Wiring</a>
+      <a class="navitem" href="#extras" data-page="extras"><span class="nav-wide">Caj tambahan</span><span class="nav-compact">Caj</span></a>
+      <a class="navitem" href="#enquiry" data-page="enquiry"><span class="nav-wide">Sebut harga</span><span class="nav-compact">Quote</span> <span id="nav-count" class="count">0</span></a>
+    </nav>
+    <div class="workspace">Katalog pelanggan</div>
+  </header>
+  <main id="main">
+    <div id="loading" class="loading">Memuatkan katalog…</div>
+    <section id="page-catalog" class="page" hidden>
+      <div class="pageheading"><div><h1 id="catalog-heading">Katalog CCTV</h1></div><div class="pageheading-actions"><button class="button outline" data-action="catalog-pdf">Muat turun katalog PDF</button><a class="button dark" href="#enquiry">Buka sebut harga <span id="heading-count" class="count">0</span></a></div></div>
+      <div class="overview" aria-label="Ringkasan katalog"><div><strong id="model-stat"></strong><span id="model-stat-label">model</span></div><div><strong id="brand-stat"></strong><span>jenama</span></div></div>
+      <div class="catalog-layout">
+        <aside id="filter-panel" class="filters" aria-label="Tapis produk">
+          <div class="filter-title"><h2 id="filter-heading">Tapis pilihan <span id="filter-count"></span></h2><div class="filter-title-actions"><button class="textbutton" id="reset-filters">Reset</button><button class="close-btn filter-close" id="close-filters" aria-label="Tutup tapisan">×</button></div></div>
+          <div class="filter-body"><div id="filter-groups"></div><div class="filter-group"><h3>Jual/unit <span>RM</span></h3><div class="range-fields"><label>Min<input id="min-price" type="number" min="0" placeholder="0"></label><span>–</span><label>Max<input id="max-price" type="number" min="0" placeholder="Tiada had"></label></div></div></div>
+          <div class="filter-footer"><button class="button dark" id="show-filter-results">Lihat hasil <span id="filter-result-count"></span></button></div>
+        </aside>
+        <div class="catalog-content">
+          <div class="search-row"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Cari model, jenama atau spesifikasi…" aria-label="Cari model, jenama atau spesifikasi"><kbd>/</kbd></label><button class="button outline mobile-filter" id="toggle-filters" aria-controls="filter-drawer" aria-haspopup="dialog" aria-expanded="false">Tapis <span id="mobile-filter-count" hidden></span></button></div>
+          <div class="quick-tabs" id="quick-tabs" role="group" aria-label="Kategori produk"></div>
+          <div class="result-toolbar"><div><strong id="result-count"></strong></div><div class="sort-control"><label for="sort">Susun</label><select id="sort"><option value="recommended">Pilihan utama</option><option value="price-low">Harga: rendah ke tinggi</option><option value="price-high">Harga: tinggi ke rendah</option><option value="brand">Jenama</option><option value="model">Model A–Z</option></select><div class="view-switch" role="group" aria-label="Paparan katalog"><button id="grid-view" class="active" aria-label="Paparan grid" aria-pressed="true">▦</button><button id="list-view" aria-label="Paparan senarai" aria-pressed="false">☰</button></div></div></div>
+          <div id="active-filters" class="active-filters"></div><div id="products" class="product-grid"></div>
+          <div id="empty" class="empty-state" hidden><h2>Tiada pilihan sepadan.</h2><p>Cuba carian lain atau buang beberapa tapisan.</p><button class="button dark" id="empty-reset">Kosongkan tapisan</button></div>
+          <div id="catalog-pagination"></div>
+        </div>
+      </div>
+    </section>
+    <section id="page-wiring" class="page" hidden></section>
+    <section id="page-extras" class="page" hidden></section>
+    <section id="page-enquiry" class="page" hidden></section>
+    <div id="fatal" class="empty-state" hidden><h1>Katalog belum dapat dimuatkan</h1><p>Sila muat semula halaman.</p><button class="button dark" onclick="location.reload()">Muat semula</button></div>
+  </main>
+  <footer class="sitefooter"><div class="footer-brand"><span class="awc-logo"><img src="assets/LOGO_AWC.png" alt="Azam Work Construction" width="612" height="408" loading="lazy"></span><span class="footer-tagline">CCTV, aircond &amp; wiring.</span></div><span>Kota Bharu, Kubang Kerian &amp; sekitar Kelantan<br>Harga dalam MYR / RM</span></footer>
+  <div id="compare-tray" class="compare-tray" hidden></div>
+  <dialog id="filter-drawer" class="filter-drawer" aria-labelledby="filter-heading"></dialog>
+  <dialog id="product-dialog" class="product-dialog" aria-label="Maklumat produk"><div id="product-detail"></div></dialog>
+  <dialog id="compare-dialog" class="compare-dialog" aria-label="Perbandingan produk"><div id="compare-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
