@@ -12,7 +12,15 @@ export function quoteText(snapshot){
 }
 function lineMarkup(item,q,find){
  const p=find(item.id),line=q.lines.find(l=>l.id===item.id),rate=saleRate(item,p),extra=p.sector==='extra';
- return `<div class="request-item selling-line" data-selling-line="${e(p.id)}"><div class="selling-name">${item.custom?`<label>Item<input data-custom-name="${e(p.id)}" aria-label="Nama item tambahan" maxlength="200" value="${e(item.custom.name)}"></label>`:`<strong>${e(p.model)}</strong>`}${p.sector==='aircond'?'<p>Unit + upah asas</p>':''}</div><label class="selling-qty">Kuantiti ${item.custom?`<select data-custom-unit="${e(p.id)}" aria-label="Unit item tambahan">${CUSTOM_UNITS.map(unit=>`<option ${unit===p.unit?'selected':''}>${unit}</option>`).join('')}</select>`:`<span>${e(line.unit)}</span>`}<input type="number" min="${extra?'.01':'1'}" max="${extra?'99999':'99'}" step="${extra?'.01':'1'}" value="${e(item.quantity)}" data-quantity="${e(p.id)}" aria-label="Kuantiti ${e(p.model)}"></label><label class="selling-rate">Jual/unit <span>RM</span><input type="number" min="0" max="9999999.99" step=".01" placeholder="Isi harga" value="${rate==null?'':e(rate)}" data-selling-rate="${e(p.id)}" aria-label="Jual/unit ${e(p.model)}"></label><div class="selling-line-total"><span>Jumlah</span><strong data-line-total="${e(p.id)}">${money(line.total)}</strong></div><button class="remove" data-remove="${e(p.id)}" aria-label="Buang ${e(p.model)}">&times;</button></div>`;
+ const name=item.custom?`<div class="selling-custom-name"><div class="selling-field-label"><label for="custom-name-${e(p.id)}">Item</label><select data-custom-unit="${e(p.id)}" aria-label="Unit item tambahan">${CUSTOM_UNITS.map(unit=>`<option ${unit===p.unit?'selected':''}>${unit}</option>`).join('')}</select></div><input id="custom-name-${e(p.id)}" data-custom-name="${e(p.id)}" aria-label="Nama item tambahan" maxlength="200" value="${e(item.custom.name)}"></div>`:`<strong>${e(p.model)}</strong>`;
+ return `<div class="request-item selling-line" data-selling-line="${e(p.id)}">
+  <div class="selling-name">${name}</div>
+  <label class="selling-qty"><span class="selling-field-label">Qty${item.custom?'':` <span class="selling-unit">(${e(line.unit)})</span>`}</span><input type="number" min="${extra?'.01':'1'}" max="${extra?'99999':'99'}" step="${extra?'.01':'1'}" value="${e(item.quantity)}" data-quantity="${e(p.id)}" aria-label="Kuantiti ${e(p.model)}"></label>
+  <label class="selling-rate"><span class="selling-field-label">Jual/unit <span class="selling-currency">(RM)</span></span><input type="number" min="0" max="9999999.99" step=".01" placeholder="Isi harga" value="${rate==null?'':e(rate)}" data-selling-rate="${e(p.id)}" aria-label="Jual/unit ${e(p.model)}"></label>
+  <div class="selling-line-total"><span class="selling-field-label">Jumlah</span><strong data-line-total="${e(p.id)}">${money(line.total)}</strong></div>
+  <button class="remove" data-remove="${e(p.id)}" aria-label="Buang ${e(p.model)}">&times;</button>
+  ${p.sector==='aircond'?'<p class="selling-inclusion">Unit + upah asas</p>':''}
+ </div>`;
 }
 export function quoteMarkup(snapshot,selection,find,options){
  const q=snapshot.calculation,c=snapshot.customer,products=selection.filter(item=>find(item.id).sector!=='extra'),extras=selection.filter(item=>find(item.id).sector==='extra');
