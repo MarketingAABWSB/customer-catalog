@@ -14,6 +14,8 @@ The website files are in `dist/`. They can be served by any static web server. T
 
 The catalog contains 65 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. Available product images are stored locally with official manufacturer source references. Wiring prices remain unset until entered in a quotation.
 
+The catalog reuses the original AWC layout, typography and SVG icons. CCTV filters include brand counts, location, connection, type, resolution and features; quick tabs keep the original All models, Indoor, Outdoor, Solar, 4G, Dual lens and Doorbell order. Customer components use separate styles so the shared catalog appearance remains consistent.
+
 Quotations use Jual/unit selling prices, quantities, line totals and a total. Air-conditioning quotations include the unit and basic installation labour once. Missing prices remain incomplete. All 14 additional charge options and custom items can be added directly to a quotation.
 
 Customers can save, open and delete drafts, create a new quotation, and download quotation PDFs or text. Drafts and the current quotation are saved in the same browser using local storage. They are not synchronized between browsers or devices.

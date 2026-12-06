@@ -34,7 +34,7 @@ assert.deepEqual(EXTRAS.filter(p=>p.price.amount!==null).map(p=>p.price.amount),
 EXTRAS.forEach(inspect);
 const html=readFileSync(path.join(root,'index.html'),'utf8');
 for(const [,file]of html.matchAll(/(?:href|src)="([^"]+)"/g))if(!file.startsWith('#')&&!/^[a-z]+:/i.test(file))assert(existsSync(path.join(root,file)),file+' missing');
-for(const file of ['app.js','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
+for(const file of ['app.js','icons.mjs','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
 for(const file of ['vendor/pdfmake-0.2.23.min.js','vendor/pdfmake-0.2.23-fonts.js','vendor/pdfmake-LICENSE.txt','vendor/Roboto-LICENSE.txt'])assert(existsSync(path.join(root,file)),file+' missing');
 const walk=dir=>readdirSync(dir).flatMap(name=>{const p=path.join(dir,name);return statSync(p).isDirectory()?walk(p):[p];});
 const files=walk(root);assert(!files.some(f=>/catalog-base\.json|catalog\.json|\.(docx|xlsx|csv)$|[\\/]downloads[\\/]|quote-exports|core\.mjs|customer-ui\.mjs/.test(f)),'Internal files copied into customer build');
