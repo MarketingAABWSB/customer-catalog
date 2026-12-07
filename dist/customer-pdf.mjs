@@ -20,8 +20,8 @@ const base={pageSize:'A4',pageMargins:[38,30,38,40],defaultStyle:{font:'Roboto',
 export function quotationDefinition(snapshot,logo){
  const q=snapshot.calculation;
  const rows=q.lines.map((l,i)=>[
-  text(i+1),{stack:[{text:text(l.name),bold:true,fontSize:10},...(l.sector==='aircond'?[{text:'Unit + upah asas',color:GRAY,fontSize:8.5,margin:[0,4,0,0]}]:[])]},
-  {text:l.quantity==null?'BELUM DIISI':text(l.quantity)+' '+text(l.unit),alignment:'center'},
+  text(i+1),{stack:[{text:text(l.name),bold:true,fontSize:10},...(l.sector==='aircond'?[{text:'Unit + upah asas',color:GRAY,fontSize:8.5,margin:[0,4,0,0]}]:[]),...(l.pricingNote?[{text:text(l.pricingNote),color:GRAY,fontSize:8.5,margin:[0,4,0,0]}]:[])]},
+  {text:l.quantity==null?'BELUM DIISI':text(l.quantity)+' '+text(l.unit==='permohonan'?'perm.':l.unit),alignment:'center'},
   {text:currency(l.sellingRate),alignment:'right'},
   {text:currency(l.total),alignment:'right',bold:true}
  ]);

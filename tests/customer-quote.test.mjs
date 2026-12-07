@@ -4,11 +4,14 @@ import {readFileSync} from 'node:fs';
 import {calculateSelection,EXTRAS} from '../dist/customer-quote.mjs';
 import {normalizeQuote,customProduct} from '../dist/customer-drafts.mjs';
 import {AIRCOND_SERVICES,serviceId} from '../dist/aircond-services.mjs';
+import {WIRING_PRODUCTS,WIRING_GROUPS,WIRING_CABLE_OPTIONS,LEGACY_WIRING} from '../dist/wiring-services.mjs';
+import {quoteText} from '../dist/customer-quote-ui.mjs';
+import {quotationDefinition} from '../dist/customer-pdf.mjs';
 const cctv=JSON.parse(readFileSync(new URL('../dist/cctv.json',import.meta.url),'utf8')).products;
 const aircond=JSON.parse(readFileSync(new URL('../dist/aircond.json',import.meta.url),'utf8')).products;
 const camera=cctv.find(p=>p.id==='tapo-c220'),ac=aircond.find(p=>p.series==='MSGD 3 STAR'&&p.hp===1);
 const wiring={id:'wiring-pending',model:'Wiring',sector:'wiring',price:{amount:null},scope:'Semak tapak'};
-const lookup=id=>[...cctv,...aircond,...EXTRAS,...AIRCOND_SERVICES,wiring].find(p=>p.id===id);
+const lookup=id=>[...cctv,...aircond,...EXTRAS,...AIRCOND_SERVICES,...WIRING_PRODUCTS,...LEGACY_WIRING,wiring].find(p=>p.id===id);
 test('CCTV selling amount and additional charge total with aircond labour included once',()=>{
  assert.equal(camera.price.amount,173.75);
  const result=calculateSelection([{id:camera.id,quantity:2},{id:'extra-plug',quantity:1},{id:ac.id,quantity:1}],lookup);
@@ -58,4 +61,53 @@ test('servicing uses its own selling rates with no installation labour and resto
  const chemical=serviceId('wall-mounted','1.0HP','chemical');
  const distinct=calculateSelection([{id:wall,quantity:1},{id:chemical,quantity:1}],lookup);
  assert.equal(distinct.lines.length,2);assert.equal(distinct.subtotal,260);
+});
+
+test('Ref 1 wiring rates keep distinct cable choices and main DB price ranges',()=>{
+ const rates={
+  'wiring-light-point':[70,80,100],'wiring-fan-point':[80,90,110],
+  'wiring-socket-13a':[90,120,200],'wiring-socket-double':[140,160,260],
+  'wiring-aircond-25':[160,180,250],'wiring-heater-25':[160,180,250],
+  'wiring-aircond-4':[280,320,430],'wiring-heater-4':[280,320,430],
+  'wiring-earthing':[350,550,1800],'wiring-submain-16':[60,80,100],
+  'wiring-submain-10':[40,60,80]
+ };
+ for(const [id,expected] of Object.entries(rates))assert.deepEqual(WIRING_CABLE_OPTIONS.map(c=>lookup(id+'-'+c.id).price.amount),expected);
+ for(const [id,expected] of Object.entries({'wiring-db-single':[800,1200],'wiring-db-three':[2500,3800],'wiring-wall-chase':[500,1500]})){
+  const p=lookup(id);assert.deepEqual([p.price.min,p.price.max],expected);assert.equal(p.price.amount,null);
+ }
+ assert.equal(WIRING_GROUPS.reduce((n,g)=>n+g.rows.length,0),50);
+ assert.equal(WIRING_PRODUCTS.length,72);assert.equal(new Set(WIRING_PRODUCTS.map(p=>p.id)).size,72);
+});
+
+test('wiring metre quantities calculate decimals while point quantities remain whole',()=>{
+ const items=[{id:'wiring-submain-16-sirim',quantity:2.5},{id:'wiring-light-point-sirim',quantity:1},{id:'wiring-light-point-jkr',quantity:1}];
+ const result=calculateSelection(items,lookup);
+ assert.equal(result.complete,true);assert.deepEqual(result.lines.map(l=>l.total),[200,80,100]);assert.equal(result.subtotal,380);
+ assert.equal(calculateSelection([{id:'wiring-light-point-sirim',quantity:1.5}],lookup).complete,false);
+ const restored=normalizeQuote({items:items.map(item=>({...item,sellingRate:lookup(item.id).price.amount}))},lookup);
+ assert.equal(calculateSelection(restored.items,lookup).subtotal,380);assert.equal(restored.items[0].quantity,2.5);
+});
+
+test('wiring ranges and starting rates stay pending and retain notes in text and PDF exports',()=>{
+ const items=[{id:'wiring-db-single',quantity:1},{id:'wiring-db-single-labour',quantity:1},{id:'wiring-tnb-application',quantity:1}];
+ const calculation=calculateSelection(items,lookup);
+ assert.equal(calculation.pending,3);assert.equal(calculation.subtotal,0);
+ assert(calculation.lines.every(l=>l.total===null&&l.sellingRate===null&&l.pricingNote));
+ const snapshot={calculation,customer:{name:'Test',location:'Test'},reference:'AWC-TEST',date:'7 Disember 2026'};
+ for(const output of [quoteText(snapshot),JSON.stringify(quotationDefinition(snapshot,'logo'))]){
+  assert.match(output,/RM800 - RM1,200/);assert.match(output,/Dari RM250/);
+  assert.match(output,/Upah pengurusan sahaja; caj rasmi TNB, deposit dan duti setem berasingan/);
+ }
+ const confirmed=items.map((item,i)=>({...item,sellingRate:[1000,300,600][i]}));
+ const restored=normalizeQuote({items:confirmed},lookup);
+ assert.equal(calculateSelection(restored.items,lookup).subtotal,1900);
+ assert.equal(calculateSelection(restored.items,lookup).complete,true);
+});
+
+test('legacy wiring drafts preserve their original service names and pending prices',()=>{
+ const ids=['wiring-plug','wiring-db','wiring-aircond','wiring-check'];
+ assert.deepEqual(ids.map(id=>lookup(id).model),['Plug point tambahan','Point dari DB','Point aircond & water heater','Pemeriksaan & troubleshooting']);
+ const restored=normalizeQuote({items:ids.map(id=>({id,quantity:1,sellingRate:null}))},lookup);
+ assert.equal(restored.items.length,4);assert.equal(calculateSelection(restored.items,lookup).pending,4);
 });

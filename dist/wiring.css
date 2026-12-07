@@ -1,0 +1,73 @@
+#page-wiring{padding-top:24px}
+#page-wiring .pageheading{margin-bottom:16px;align-items:center}
+#page-wiring .pageheading h1{font-size:28px;line-height:1.3;letter-spacing:-.8px}
+#page-wiring .pageheading p{margin-top:6px;font-size:15px;max-width:none}
+#page-wiring .pageheading>.button{margin:0;font-size:14px;gap:8px;flex-shrink:0}
+#page-wiring .pageheading>.button .count{background:var(--mint);color:var(--ink);font-size:12px}
+.wiring-categories{margin:0 0 20px;max-width:100%}
+.wiring-categories .quick-tab{border-color:var(--line);background:#fff;flex-shrink:0}
+.wiring-categories .quick-tab:hover,.wiring-categories .quick-tab:focus-visible{background:var(--light);color:var(--green)}
+.wiring-toolbar{display:flex;align-items:center;gap:24px;margin-bottom:14px}
+.wiring-toolbar label{display:flex;align-items:center;gap:12px;flex-shrink:0;font-size:14px;font-weight:600}
+.wiring-toolbar select{min-height:44px;max-width:100%;padding:9px 34px 9px 12px;border:1px solid var(--line);border-radius:7px;background-color:#fff;color:var(--ink);font-size:16px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23285b43' stroke-width='1.6'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.wiring-toolbar p,.wiring-price-note{font-size:14px;line-height:1.65;color:var(--secondary)}
+.wiring-price-note{margin-bottom:26px}
+.wiring-section{margin-bottom:32px;scroll-margin-top:20px}
+.wiring-section-heading{margin-bottom:16px}
+.wiring-section-heading h2{font-family:Manrope,Arial,sans-serif;font-size:20px;line-height:1.4;color:var(--ink)}
+.wiring-section-heading p{margin-top:6px;font-size:14px;line-height:1.65;color:var(--secondary);max-width:85ch}
+.wiring-list-heading,.wiring-service-row{display:grid;grid-template-columns:minmax(0,1fr) 190px 44px;align-items:center;gap:20px;padding:14px 20px}
+.wiring-list-heading{font-size:14px;font-weight:600;color:var(--secondary)}
+.wiring-service-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff}
+.wiring-service-row{min-width:0;border-bottom:1px solid var(--line)}
+.wiring-service-row:last-child{border-bottom:0}
+.wiring-service-row:nth-child(even){background:var(--paper)}
+.wiring-service-row:first-child{border-radius:11px 11px 0 0}
+.wiring-service-row:last-child{border-radius:0 0 11px 11px}
+.wiring-service-info{min-width:0}
+.wiring-service-info h3{font-size:16px;font-weight:600;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.wiring-service-info p{margin-top:4px;font-size:14px;line-height:1.6;color:var(--secondary);max-width:76ch}
+.wiring-price{display:flex;flex-direction:column;gap:3px;min-width:0;font-variant-numeric:tabular-nums}
+.wiring-price strong{font-size:16px;line-height:1.5;color:var(--ink);font-weight:600}
+.wiring-price>span{font-size:14px;line-height:1.5;color:var(--secondary)}
+.wiring-add{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid #abc3b4;border-radius:6px;background:transparent;color:var(--green);scroll-margin-block:6rem;transition:background-color .15s,transform .12s}
+.wiring-add .icon{width:16px;height:16px}
+.wiring-add:hover,.wiring-add:focus-visible{background:var(--light);border-color:var(--green)}
+.wiring-add:active{transform:scale(.95)}
+.wiring-add.is-confirmed{background:var(--green);border-color:var(--green);color:#fff}
+.wiring-add.is-confirmed .service-add-plus{display:none}
+.wiring-add.is-confirmed .service-add-check{display:inline-flex}
+.wiring-tnb-guide{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--light)}
+.wiring-tnb-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:20px 0}
+.wiring-tnb-cases h3{font-size:16px;line-height:1.5;margin-bottom:6px}
+.wiring-tnb-guide p{font-size:14px;line-height:1.7;color:var(--secondary)}
+.wiring-tnb-guide>p+p{margin-top:12px}
+.wiring-tnb-guide .source-links{font-size:14px}
+.wiring-tnb-guide .wiring-source-date{font-size:13px;margin-top:14px}
+.selling-wiring-reference{grid-column:1/-1;margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--secondary)}
+@media(max-width:1000px){
+ .wiring-toolbar{align-items:flex-start;gap:16px}
+ .wiring-toolbar label{flex-direction:column;align-items:flex-start;gap:6px}
+ .wiring-list-heading,.wiring-service-row{grid-template-columns:minmax(0,1fr) 165px 44px;gap:16px;padding-left:16px;padding-right:16px}
+ .wiring-tnb-cases{grid-template-columns:1fr;gap:16px}
+}
+@media(max-width:800px){
+ #page-wiring .pageheading{align-items:flex-start;flex-direction:column;gap:16px}
+ .wiring-toolbar{flex-direction:column;gap:10px}
+ .wiring-toolbar label{flex-direction:row;align-items:center;max-width:100%}
+}
+@media(max-width:600px){
+ #page-wiring{padding-top:20px}
+ #page-wiring .pageheading h1{font-size:24px}
+ .wiring-categories{margin-bottom:16px}
+ .wiring-toolbar label{width:100%;justify-content:space-between;gap:8px}
+ .wiring-toolbar select{min-width:0;max-width:65%}
+ .wiring-list-heading{display:none}
+ .wiring-service-row{grid-template-columns:minmax(0,1fr) 44px;gap:12px;padding:16px 12px}
+ .wiring-service-info{grid-column:1;grid-row:1}
+ .wiring-price{grid-column:1;grid-row:2}
+ .wiring-add{grid-column:2;grid-row:1/3;align-self:center}
+ .wiring-section-heading h2{font-size:18px}
+ .wiring-tnb-guide{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.wiring-add{transition:none}.wiring-add:active{transform:none}}

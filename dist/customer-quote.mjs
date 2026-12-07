@@ -15,7 +15,8 @@ export const EXTRAS=[
  ['extra-data','SIM, data & cloud','bulan',null,'Ikut pelan dipilih','Caj berulang. Kuantiti ialah bilangan bulan; nyatakan pelan dan tempoh langganan.']
 ].map(([id,model,unit,amount,rateLabel,summary])=>({id,model,unit,rateLabel,summary,scope:summary,sector:'extra',category:'Caj tambahan',brand:'AWC',price:{amount,label:'Jual/unit'}}));
 export const roundMoney=value=>Math.round((value+Number.EPSILON)*100)/100;
-export function validQuantity(value,product){const n=Number(value),extra=product.sector==='extra';return value!==''&&value!==null&&Number.isFinite(n)&&n>=(extra ? 0.01 : 1)&&n<=(extra?99999:99)&&(extra?Math.abs(n*100-Math.round(n*100))<1e-7:Number.isInteger(n));}
+export const allowsDecimalQuantity=product=>product.sector==='extra'||(product.sector==='wiring'&&product.unit==='m');
+export function validQuantity(value,product){const n=Number(value),decimal=allowsDecimalQuantity(product);return value!==''&&value!==null&&Number.isFinite(n)&&n>=(decimal ? 0.01 : 1)&&n<=(decimal?99999:99)&&(decimal?Math.abs(n*100-Math.round(n*100))<1e-7:Number.isInteger(n));}
 export function saleRate(item,product){
  if(Object.hasOwn(item,'sellingRate'))return item.sellingRate;
  return product.sector==='aircond'?product.baseTotal:product.price.amount;
@@ -30,7 +31,7 @@ export function calculateSelection(items,lookup){
   const product=lookup(item.id),rate=saleRate(item,product),quantity=Number(item.quantity);
   const qtyValid=validQuantity(item.quantity,product),rateValid=typeof rate==='number'&&Number.isFinite(rate)&&rate>=0&&rate<=9999999.99;
   const total=qtyValid&&rateValid?Math.round(Math.round(rate*100)*quantity)/100:null;
-  return {id:item.id,name:product.model,sector:product.sector,quantity:qtyValid?quantity:null,unit:product.unit||(product.sector==='wiring'?'point / kerja':'unit'),sellingRate:rateValid?roundMoney(rate):null,total,scope:lineScope(product),pending:total===null};
+  return {id:item.id,name:product.model,sector:product.sector,quantity:qtyValid?quantity:null,unit:product.unit||(product.sector==='wiring'?'point / kerja':'unit'),sellingRate:rateValid?roundMoney(rate):null,total,scope:lineScope(product),pricingNote:product.quoteNote||'',pending:total===null};
  });
  const pending=lines.filter(x=>x.pending).length;
  return {lines,pending,complete:lines.length>0&&pending===0,subtotal:roundMoney(lines.reduce((n,x)=>n+(x.total??0),0))};

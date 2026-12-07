@@ -12,7 +12,9 @@ Open http://127.0.0.1:5174. Use `npm test` to check quotation calculations and s
 
 The website files are in `dist/`. They can be served by any static web server. This repository does not contain an automatic deployment workflow or ChatGPT hosting configuration.
 
-The catalog contains 65 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. All product options have locally stored images with official manufacturer source references. Air-conditioning images illustrate the manufacturer series; generic catalog names are not treated as verified model codes. Wiring prices remain unset until entered in a quotation.
+The catalog contains 65 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. All product options have locally stored images with official manufacturer source references. Air-conditioning images illustrate the manufacturer series; generic catalog names are not treated as verified model codes.
+
+Wiring lists 50 services in six groups, with 72 options across Biasa, SIRIM and Spesifikasi JKR cable choices. It uses the supplied Ref 1 price list as the main basis and Ref 2 for additional services. Cable options have separate quotation IDs. Fixed reference rates fill the quotation; ranges, starting prices and bespoke work remain pending until a selling rate is entered. Their reference-price notes are retained in the quotation and PDF. Submain cable lengths accept decimal metres. TNB application guidance links to official sources and separates contractor handling fees from official TNB charges, deposits and stamp duty. The four original wiring IDs remain available for saved drafts.
 
 Aircond > Servis & cucian lists 45 service prices across Wall Mounted, Ceiling Exposed, Ceiling Cassette and Fan Coil Unit, using the supplied AWC catalog. Customers can add a capacity and cleaning method to a quotation and download the complete service pricelist PDF. Service rates are charged per unit without installation labour.
 

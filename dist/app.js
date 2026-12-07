@@ -1,8 +1,10 @@
-import {EXTRAS,calculateSelection,saleRate,validQuantity} from './customer-quote.mjs';
+import {EXTRAS,calculateSelection,saleRate,validQuantity,allowsDecimalQuantity} from './customer-quote.mjs';
 import {quoteMarkup,quoteText,quoteSummary} from './customer-quote-ui.mjs';
 import {newQuote,newId,customProduct,normalizeQuote,CUSTOM_UNITS} from './customer-drafts.mjs';
 import {icon} from './icons.mjs';
 import {SERVICE_GROUPS,SERVICE_TYPES,AIRCOND_SERVICES,serviceId} from './aircond-services.mjs';
+import {WIRING_PRODUCTS,LEGACY_WIRING} from './wiring-services.mjs';
+import {wiringMarkup} from './wiring-ui.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>v==null?'Harga ikut sebut harga':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
@@ -17,13 +19,9 @@ const storageKey='awc-customer-selling-quote-v2';
 const draftsKey='awc-customer-drafts-v1';
 let toastTimer;
 const serviceFeedbackTimers=new WeakMap();
+let wiringCable='sirim';
 const find=id=>products.find(p=>p.id===id)||customProduct(selection.find(item=>item.id===id));
-const wiring=[
- {id:'wiring-plug',model:'Plug point tambahan',summary:'Point soket dari punca yang sesuai, mengikut kedudukan dan laluan kabel di tapak.',scope:'Bilangan point, jenis soket, punca bekalan, panjang kabel dan laluan conduit disahkan dalam sebut harga.'},
- {id:'wiring-db',model:'Point dari DB',summary:'Point baharu dari distribution board (DB), tertakluk kepada semakan kapasiti dan laluan.',scope:'Punca di DB, keperluan perlindungan litar, laluan dan panjang kabel dinilai semasa lawatan tapak.'},
- {id:'wiring-aircond',model:'Point aircond & water heater',summary:'Pendawaian untuk lokasi aircond atau pemanas air, mengikut keperluan peralatan.',scope:'Jenis peralatan, lokasi, kapasiti litar dan bahan yang sesuai disahkan sebelum kerja.'},
- {id:'wiring-check',model:'Pemeriksaan & troubleshooting',summary:'Pemeriksaan masalah bekalan, soket atau pendawaian sebelum skop pembaikan ditentukan.',scope:'Nyatakan simptom dan lokasi. Kerja pembaikan serta bahan hanya dibuat selepas skop dan harga dipersetujui.'}
-].map(p=>({...p,sector:'wiring',brand:'AWC',category:'Wiring',price:{amount:null,label:'Harga ikut sebut harga'}}));
+const wiring=[...WIRING_PRODUCTS,...LEGACY_WIRING];
 const cctvSpecLabels={resolution:'Resolusi',connectivity:'Sambungan',power:'Bekalan kuasa',storage:'Storan',nightVision:'Penglihatan malam',audio:'Audio',ai:'Pengesanan',coverage:'Liputan',lens:'Lensa',frameRate:'Kadar bingkai',protocols:'Protokol',weather:'Kegunaan & cuaca'};
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3300);}
 function restore(){
@@ -54,15 +52,15 @@ function deleteDraft(id){
  try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;renderEnquiry();toast('Draf dipadam.');}catch{toast('Draf tidak dapat dipadam.');}
 }
 function addCustom(){const id='custom-'+newId();selection.push({id,custom:{name:'Item tambahan',unit:'unit'},quantity:1,sellingRate:null});save();renderEnquiry();$('[data-custom-name="'+id+'"]').focus();}
-function updateCounts(){const n=selection.length;$('#nav-count').textContent=n;$('#heading-count').textContent=n;updateServiceQuote();}
+function updateCounts(){const n=selection.length;$('#nav-count').textContent=n;$('#heading-count').textContent=n;updateServiceQuote();updateWiringSelection();}
 function add(id){
  if(!find(id))return;const item=selection.find(x=>x.id===id);
- const limit=find(id).sector==='extra'?99999:99;if(item&&Number(item.quantity)>=limit){toast('Kuantiti maksimum telah dicapai.');return;}
+ const limit=allowsDecimalQuantity(find(id))?99999:99;if(item&&Number(item.quantity)+1>limit){toast('Kuantiti maksimum telah dicapai.');return;}
  if(item)item.quantity=(Number(item.quantity)||0)+1;else selection.push({id,quantity:1});save();
  if(currentPage==='aircond-service'&&find(id).sector==='service'){
-  confirmServiceAdd(id);
+  confirmAddedButton(id);
   toast(`Ditambah ke sebut harga. Kuantiti servis ini: ${selection.find(item=>item.id===id).quantity} unit.`);
- }else toast('Ditambah ke sebut harga.');
+ }else{if(currentPage==='wiring'&&find(id).sector==='wiring')confirmAddedButton(id);toast('Ditambah ke sebut harga.');}
  if(currentPage==='enquiry')renderEnquiry();
 }
 function sectionProducts(){return products.filter(p=>p.sector===sector);}
@@ -158,7 +156,16 @@ function openCompare(){
  $('#compare-dialog').showModal();
 }
 function renderWiring(){
- $('#page-wiring').innerHTML=`<div class="pageheading"><h1>Wiring</h1><a class="button dark" href="#enquiry">Buka sebut harga</a></div><div class="wiring-grid">${wiring.map(p=>`<article class="service-card"><span class="service-icon">${svg('wiring')}</span><h2>${esc(p.model)}</h2><p class="quote-only">Harga ikut sebut harga</p><button class="button dark" data-add="${p.id}">Tambah ke sebut harga</button></article>`).join('')}</div>`;
+ $('#page-wiring').innerHTML=wiringMarkup(wiringCable);updateWiringSelection();
+}
+function updateWiringSelection(){
+ const root=$('#page-wiring'),count=root.querySelector('#wiring-quote-count');if(!count)return;
+ count.textContent=selection.length;
+ for(const button of root.querySelectorAll('.wiring-add')){
+  const product=find(button.dataset.add),quantity=Number(selection.find(item=>item.id===product.id)?.quantity)||0,badge=button.querySelector('.service-quantity-badge');
+  badge.hidden=quantity<=0;badge.textContent=quantity;
+  button.setAttribute('aria-label',`Tambah ${product.model} ke sebut harga`+(quantity>0?`. Sudah ${quantity} ${product.unit} ditambah; tekan untuk tambah lagi.`:''));
+ }
 }
 function aircondNav(active){return `<a class="quick-tab ${active==='catalog'?'active':''}" href="#aircond" ${active==='catalog'?'aria-current="page"':''}>Katalog aircond</a><a class="quick-tab ${active==='service'?'active':''}" href="#aircond-service" ${active==='service'?'aria-current="page"':''}>Servis &amp; cucian</a>`;}
 function renderAircondService(){
@@ -194,8 +201,8 @@ function keepServiceControlVisible(button){
  const overlap=button.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+12;
  if(overlap>0)window.scrollBy({top:overlap,behavior:'instant'});
 }
-function confirmServiceAdd(id){
- const button=$$('#page-aircond-service .service-rate').find(button=>button.dataset.add===id);if(!button)return;
+function confirmAddedButton(id){
+ const button=$$('#page-'+currentPage+' [data-add]').find(button=>button.dataset.add===id);if(!button)return;
  clearTimeout(serviceFeedbackTimers.get(button));button.classList.add('is-confirmed');
  serviceFeedbackTimers.set(button,setTimeout(()=>{button.classList.remove('is-confirmed');serviceFeedbackTimers.delete(button);},1200));
  keepServiceControlVisible(button);
@@ -261,7 +268,7 @@ function navigate(){
   $('#model-stat').textContent=ps.length;$('#model-stat-label').textContent=ac?'pilihan HP':'model';$('#brand-stat').textContent=new Set(ps.map(p=>p.brand)).size;
   renderFilterGroups();renderCatalog();syncFilterPosition();
  }else if(currentPage==='aircond-service'){if(sector!=='aircond'){sector='aircond';resetFilters();}$('#page-aircond-service').hidden=false;renderAircondService();}
- else if(currentPage==='wiring'){$('#page-wiring').hidden=false;renderWiring();}
+ else if(currentPage==='wiring'){sector='wiring';$('#page-wiring').hidden=false;renderWiring();}
  else if(currentPage==='extras'){$('#page-extras').hidden=false;renderExtras();}
  else{$('#page-enquiry').hidden=false;renderEnquiry();}
  updateCounts();document.title=`AWC | ${ {cctv:'Katalog CCTV',aircond:'Katalog Aircond','aircond-service':'Servis & Cucian Aircond',wiring:'Servis Wiring',extras:'Caj Tambahan',enquiry:'Sebut Harga'}[currentPage]}`;
@@ -272,6 +279,7 @@ document.addEventListener('click',event=>{
  if(btn.dataset.detail){openDetails(btn.dataset.detail);return;}
  if(btn.dataset.compare){toggleCompare(btn.dataset.compare);return;}
  if(btn.dataset.close){$('#'+btn.dataset.close)?.close();return;}
+ if(btn.dataset.wiringSection){$('#wiring-group-'+btn.dataset.wiringSection).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});return;}
  if(btn.dataset.quick){quick=btn.dataset.quick;page=1;renderFilterGroups();renderCatalog();return;}
  if(btn.dataset.filterMp){const value=btn.dataset.filterMp,values=filters.mp||[];filters.mp=values.includes(value)?values.filter(v=>v!==value):[...values,value];page=1;renderFilterGroups();renderCatalog();return;}
  if(btn.dataset.pager){page=Number(btn.dataset.pager);renderCatalog();$('#products').scrollIntoView({block:'start'});return;}
@@ -296,6 +304,7 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('change',event=>{
  const el=event.target;
+ if(el.id==='wiring-cable'){wiringCable=el.value;renderWiring();$('#wiring-cable').focus({preventScroll:true});return;}
  if(el.dataset.filter){const key=el.dataset.filter,values=filters[key]||[];filters[key]=el.checked?[...values,el.value]:values.filter(v=>v!==el.value);page=1;renderCatalog();}
  if(el.id==='sort'){sort=el.value;page=1;renderCatalog();}
  if(el.id==='page-size'){pageSize=Number(el.value);page=1;renderCatalog();}
