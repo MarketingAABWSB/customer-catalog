@@ -58,7 +58,11 @@ const groups=[
   {id:'wiring-db-three-labour',name:'Tukar DB 3 fasa (upah)',unit:'set',price:from(450),description:'Upah penukaran DB 3 fasa sahaja; komponen dan perubahan bekalan mengikut skop berasingan.'}
  ]},
  {id:'special',name:'Point khas & kerja tambahan',description:'Panjang 10 kaki hanya terpakai pada item yang menyatakannya. Kerja melebihi skop asas dinilai selepas ukuran tapak.',rows:[
+  {id:'wiring-socket-looping',name:'Tambah soket looping, casing 10 kaki',unit:'point',price:range(80,120),description:'Tambahan soket melalui sambungan looping daripada litar sedia ada; panjang rujukan 10 kaki. Kesesuaian litar disemak dahulu.'},
+  {id:'wiring-light-fan-casing',name:'Tambah point lampu / kipas, casing 10 kaki',unit:'point',price:range(80,140),description:'Tambahan point lampu atau kipas melalui casing dengan panjang rujukan 10 kaki. Jenis kabel dan laluan disahkan dalam skop.'},
   {id:'wiring-socket-from-db',name:'Soket dari DB, casing 10 kaki',unit:'point',price:range(160,240),description:'Pendawaian soket ditarik dari DB melalui casing; panjang rujukan 10 kaki.'},
+  {id:'wiring-water-heater-casing',name:'Point water heater, casing 10 kaki',unit:'point',price:range(160,250),description:'Pendawaian point pemanas air melalui casing dengan panjang rujukan 10 kaki. Saiz kabel dan perlindungan disahkan mengikut beban.'},
+  {id:'wiring-aircond-casing',name:'Point aircond, casing 10 kaki',unit:'point',price:range(160,250),description:'Pendawaian point aircond melalui casing dengan panjang rujukan 10 kaki. Saiz kabel, beban dan laluan disahkan sebelum kerja.'},
   {id:'wiring-doorbell-point',name:'Point doorbell / autogate, casing 10 kaki',unit:'point',price:range(150,250),description:'Point bekalan melalui casing untuk doorbell atau autogate; panjang rujukan 10 kaki.'},
   {id:'wiring-conceal',name:'Wiring conceal 10 kaki',unit:'kerja',price:range(180,300),description:'Pendawaian tanam dalam dinding bagi laluan 10 kaki; kemasan dan bahan mengikut skop.'},
   {id:'wiring-exhaust-point',name:'Point kipas ekzos',unit:'point',price:range(120,200),description:'Pendawaian point untuk exhaust fan. Pemasangan kipas disenaraikan berasingan.'},
@@ -75,6 +79,13 @@ const groups=[
   {id:'wiring-recorder-setup',name:'Setting DVR / NVR & paparan telefon',unit:'kerja',price:range(100,150),description:'Konfigurasi perakam dan akses telefon, tertakluk peranti serta sambungan internet yang serasi.'},
   {id:'wiring-alarm',name:'Wiring alarm',unit:'point',price:range(120,200),description:'Pendawaian point sistem penggera; peranti dan keserasian sistem mengikut skop.'},
   {id:'wiring-door-access',name:'Pasang door access / magnetic lock',unit:'set',price:range(250,450),description:'Pemasangan akses pintu; set peralatan, jenis pintu dan pendawaian disahkan dahulu.'}
+ ]},
+ {id:'home',name:'Pemasangan rumah',description:'Servis tambahan mengikut keadaan tapak. Saiz, bahan, permukaan pemasangan dan akses disahkan sebelum kadar dimuktamadkan.',rows:[
+  {id:'wiring-tv-bracket',name:'Pasang bracket TV',unit:'unit',price:range(80,150),description:'Pemasangan bracket mengikut saiz TV dan jenis dinding; bracket, aksesori serta kerja di tempat tinggi disahkan dalam skop.'},
+  {id:'wiring-wall-rack',name:'Pasang rak dinding / kabinet',unit:'kerja',price:range(60,150),description:'Pemasangan rak atau kabinet mengikut saiz, berat dan keadaan dinding. Bahan serta bilangan pemasangan disahkan dahulu.'},
+  {id:'wiring-curtain-rail',name:'Pasang langsir / rel langsir',unit:'kerja',price:range(50,120),description:'Pemasangan langsir atau rel mengikut ukuran, jenis rel dan permukaan. Bilangan set serta bahan dinyatakan dalam skop.'},
+  {id:'wiring-blinds',name:'Pasang bidai / blinds',unit:'kerja',price:range(50,120),description:'Pemasangan bidai mengikut ukuran tingkap dan permukaan pemasangan; bilangan set dan bahan disahkan sebelum kerja.'},
+  {id:'wiring-sink-tap',name:'Pasang sinki / tap / mixer',unit:'kerja',price:range(80,160),description:'Pemasangan sinki, pili atau mixer mengikut keadaan sambungan sedia ada. Peralatan, aksesori dan ubah suai paip mengikut skop.'}
  ]},
  {id:'tnb',name:'Urusan TNB',description:'Anggaran upah pengurusan kontraktor sahaja. Caj rasmi TNB, deposit keselamatan dan duti setem dibayar berasingan.',rows:[
   {id:'wiring-tnb-application',name:'Bantuan permohonan TNB 1 / 3 fasa',unit:'permohonan',price:range(400,1000),description:'Bantuan dokumen dan penyelarasan permohonan dengan kontraktor elektrik berdaftar. Kelulusan tertakluk TNB.',note:'Upah pengurusan sahaja; caj rasmi TNB, deposit dan duti setem berasingan.'}

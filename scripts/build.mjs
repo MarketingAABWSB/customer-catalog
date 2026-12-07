@@ -39,7 +39,7 @@ assert.equal(SERVICE_GROUPS.length,4);assert.equal(AIRCOND_SERVICES.length,45);
 assert.deepEqual(SERVICE_GROUPS.map(group=>group.rows.length),[5,3,3,4]);
 assert.equal(new Set(AIRCOND_SERVICES.map(p=>p.id)).size,45);
 AIRCOND_SERVICES.forEach(p=>{inspect(p);assert.equal(p.sector,'service');assert.equal(p.unit,'unit');assert(Number.isFinite(p.price.amount)&&p.price.amount>0);});
-assert.equal(WIRING_GROUPS.length,6);
+assert.equal(WIRING_GROUPS.length,7);
 for(const product of [...WIRING_PRODUCTS,...LEGACY_WIRING]){
  inspect(product);assert(!ids.has(product.id),'Duplicate wiring ID: '+product.id);ids.add(product.id);
  assert.equal(product.sector,'wiring');assert(product.model&&product.summary&&product.unit);
@@ -51,7 +51,7 @@ for(const product of [...WIRING_PRODUCTS,...LEGACY_WIRING]){
 }
 const html=readFileSync(path.join(root,'index.html'),'utf8');
 for(const [,file]of html.matchAll(/(?:href|src)="([^"]+)"/g))if(!file.startsWith('#')&&!/^[a-z]+:/i.test(file))assert(existsSync(path.join(root,file)),file+' missing');
-for(const file of ['app.js','icons.mjs','aircond-services.mjs','wiring-services.mjs','wiring-ui.mjs','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
+for(const file of ['app.js','icons.mjs','aircond-services.mjs','wiring-services.mjs','wiring-browser.mjs','wiring-ui.mjs','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
 for(const file of ['vendor/pdfmake-0.2.23.min.js','vendor/pdfmake-0.2.23-fonts.js','vendor/pdfmake-LICENSE.txt','vendor/Roboto-LICENSE.txt'])assert(existsSync(path.join(root,file)),file+' missing');
 const walk=dir=>readdirSync(dir).flatMap(name=>{const p=path.join(dir,name);return statSync(p).isDirectory()?walk(p):[p];});
 const files=walk(root);assert(!files.some(f=>/catalog-base\.json|catalog\.json|\.(docx|xlsx|csv)$|[\\/]downloads[\\/]|quote-exports|core\.mjs|customer-ui\.mjs/.test(f)),'Internal files copied into customer build');

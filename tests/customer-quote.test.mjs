@@ -7,6 +7,7 @@ import {AIRCOND_SERVICES,serviceId} from '../dist/aircond-services.mjs';
 import {WIRING_PRODUCTS,WIRING_GROUPS,WIRING_CABLE_OPTIONS,LEGACY_WIRING} from '../dist/wiring-services.mjs';
 import {quoteText} from '../dist/customer-quote-ui.mjs';
 import {quotationDefinition} from '../dist/customer-pdf.mjs';
+import {WIRING_ROWS,newWiringState,getWiringView,wiringSelectionText} from '../dist/wiring-browser.mjs';
 const cctv=JSON.parse(readFileSync(new URL('../dist/cctv.json',import.meta.url),'utf8')).products;
 const aircond=JSON.parse(readFileSync(new URL('../dist/aircond.json',import.meta.url),'utf8')).products;
 const camera=cctv.find(p=>p.id==='tapo-c220'),ac=aircond.find(p=>p.series==='MSGD 3 STAR'&&p.hp===1);
@@ -76,8 +77,8 @@ test('Ref 1 wiring rates keep distinct cable choices and main DB price ranges',(
  for(const [id,expected] of Object.entries({'wiring-db-single':[800,1200],'wiring-db-three':[2500,3800],'wiring-wall-chase':[500,1500]})){
   const p=lookup(id);assert.deepEqual([p.price.min,p.price.max],expected);assert.equal(p.price.amount,null);
  }
- assert.equal(WIRING_GROUPS.reduce((n,g)=>n+g.rows.length,0),50);
- assert.equal(WIRING_PRODUCTS.length,72);assert.equal(new Set(WIRING_PRODUCTS.map(p=>p.id)).size,72);
+ assert.equal(WIRING_GROUPS.reduce((n,g)=>n+g.rows.length,0),59);
+ assert.equal(WIRING_PRODUCTS.length,81);assert.equal(new Set(WIRING_PRODUCTS.map(p=>p.id)).size,81);
 });
 
 test('wiring metre quantities calculate decimals while point quantities remain whole',()=>{
@@ -110,4 +111,40 @@ test('legacy wiring drafts preserve their original service names and pending pri
  assert.deepEqual(ids.map(id=>lookup(id).model),['Plug point tambahan','Point dari DB','Point aircond & water heater','Pemeriksaan & troubleshooting']);
  const restored=normalizeQuote({items:ids.map(id=>({id,quantity:1,sellingRate:null}))},lookup);
  assert.equal(restored.items.length,4);assert.equal(calculateSelection(restored.items,lookup).pending,4);
+});
+
+test('additional Ref 2 services preserve exact ranges and scoped casing lengths',()=>{
+ const ranges={'wiring-socket-looping':[80,120],'wiring-light-fan-casing':[80,140],'wiring-water-heater-casing':[160,250],'wiring-aircond-casing':[160,250],'wiring-tv-bracket':[80,150],'wiring-wall-rack':[60,150],'wiring-curtain-rail':[50,120],'wiring-blinds':[50,120],'wiring-sink-tap':[80,160]};
+ for(const [id,bounds] of Object.entries(ranges)){
+  const product=lookup(id);assert.deepEqual([product.price.min,product.price.max],bounds);assert.equal(product.price.amount,null);
+  if(id.includes('casing')||id==='wiring-socket-looping')assert.match(product.summary,/10 kaki/);
+ }
+ assert.equal(calculateSelection(Object.keys(ranges).map(id=>({id,quantity:1})),lookup).pending,9);
+});
+
+test('wiring search matches customer aliases, multiple words and category filters',()=>{
+ const findRows=query=>getWiringView({...newWiringState(),query,pageSize:24}).rows.map(row=>row.id);
+ assert(findRows('socket looping').includes('wiring-socket-looping'));
+ assert(findRows('pemanas air').includes('wiring-water-heater-casing'));
+ assert(findRows('3-phase DB').includes('wiring-db-three'));
+ assert(findRows('bracket tv').includes('wiring-tv-bracket'));
+ assert(findRows('curtain rail').includes('wiring-curtain-rail'));
+ assert(findRows('ground').includes('wiring-earthing'));
+ assert.equal(getWiringView({...newWiringState(),query:'unmatched service zzz'}).total,0);
+ const view=getWiringView({...newWiringState(),query:'kipas',category:'installation'});
+ assert(view.rows.every(row=>row.groupId==='installation'));assert(view.counts.special>0);
+});
+
+test('wiring pagination bounds results and selected-only includes every cable grade',()=>{
+ const state=newWiringState(),first=getWiringView(state);
+ assert.equal(first.rows.length,6);assert.equal(first.total,59);assert.equal(first.pages,10);
+ const ids=Array.from({length:first.pages},(_,index)=>getWiringView({...state,page:index+1}).rows).flat().map(row=>row.id);
+ assert.equal(new Set(ids).size,WIRING_ROWS.length);
+ assert.equal(getWiringView({...state,page:999}).page,10);
+ const selection=[{id:'wiring-light-point-jkr',quantity:2}],view=getWiringView({...state,selectedOnly:true},selection);
+ assert.equal(view.rows.length,1);assert.equal(view.rows[0].id,'wiring-light-point');
+ assert.equal(wiringSelectionText(view.rows[0],selection),'Spesifikasi JKR: 2 point');
+ assert.equal(getWiringView({...state,selectedOnly:true},[]).total,0);
+ const sorted=getWiringView({...state,sort:'price-low',pageSize:24});
+ assert.equal(sorted.rows[0].options[0].price.amount,20);
 });

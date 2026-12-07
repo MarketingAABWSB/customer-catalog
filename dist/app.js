@@ -4,7 +4,8 @@ import {newQuote,newId,customProduct,normalizeQuote,CUSTOM_UNITS} from './custom
 import {icon} from './icons.mjs';
 import {SERVICE_GROUPS,SERVICE_TYPES,AIRCOND_SERVICES,serviceId} from './aircond-services.mjs';
 import {WIRING_PRODUCTS,LEGACY_WIRING} from './wiring-services.mjs';
-import {wiringMarkup} from './wiring-ui.mjs';
+import {wiringMarkup,wiringResultsMarkup,wiringPaginationMarkup,WIRING_CATEGORY_LABELS,WIRING_SELECT_LABELS} from './wiring-ui.mjs';
+import {WIRING_ROWS,newWiringState,getWiringView,wiringSelectionText} from './wiring-browser.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>v==null?'Harga ikut sebut harga':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
@@ -19,7 +20,7 @@ const storageKey='awc-customer-selling-quote-v2';
 const draftsKey='awc-customer-drafts-v1';
 let toastTimer;
 const serviceFeedbackTimers=new WeakMap();
-let wiringCable='sirim';
+const wiringState=newWiringState(),wiringOpenRows=new Set();
 const find=id=>products.find(p=>p.id===id)||customProduct(selection.find(item=>item.id===id));
 const wiring=[...WIRING_PRODUCTS,...LEGACY_WIRING];
 const cctvSpecLabels={resolution:'Resolusi',connectivity:'Sambungan',power:'Bekalan kuasa',storage:'Storan',nightVision:'Penglihatan malam',audio:'Audio',ai:'Pengesanan',coverage:'Liputan',lens:'Lensa',frameRate:'Kadar bingkai',protocols:'Protokol',weather:'Kegunaan & cuaca'};
@@ -156,16 +157,54 @@ function openCompare(){
  $('#compare-dialog').showModal();
 }
 function renderWiring(){
- $('#page-wiring').innerHTML=wiringMarkup(wiringCable);updateWiringSelection();
+ rememberWiringDetails();$('#page-wiring').innerHTML=wiringMarkup(wiringState);renderWiringResults();
+}
+function rememberWiringDetails(){
+ for(const details of $$('#page-wiring [data-wiring-details]')){
+  if(details.open)wiringOpenRows.add(details.dataset.wiringDetails);else wiringOpenRows.delete(details.dataset.wiringDetails);
+ }
+}
+function renderWiringResults(focusResults=false){
+ rememberWiringDetails();const root=$('#page-wiring'),view=getWiringView(wiringState,selection);wiringState.page=view.page;
+ $('#wiring-result-list').innerHTML=wiringResultsMarkup(view,wiringState,selection,wiringOpenRows);
+ $('#wiring-pagination').innerHTML=wiringPaginationMarkup(view,wiringState);
+ $('#wiring-results-title').textContent=(wiringState.selectedOnly?'Pilihan saya · ':'')+WIRING_CATEGORY_LABELS[wiringState.category];
+ $('#wiring-result-status').textContent=view.total?`${view.start}-${view.end} daripada ${view.total} servis`+(wiringState.query.trim()?` untuk “${wiringState.query.trim()}”`:''):'0 servis sepadan';
+ $('#wiring-category').value=wiringState.category;$('#wiring-selected').checked=wiringState.selectedOnly;
+ root.querySelector('[data-wiring-action="clear-query"]').hidden=!wiringState.query;
+ root.querySelector('.wiring-filterbar [data-wiring-action="reset"]').hidden=!(wiringState.query||wiringState.category!=='all'||wiringState.selectedOnly);
+ for(const button of root.querySelectorAll('[data-wiring-category]'))button.setAttribute('aria-pressed',String(button.dataset.wiringCategory===wiringState.category));
+ for(const count of root.querySelectorAll('[data-wiring-category-count]'))count.textContent=count.dataset.wiringCategoryCount==='all'?view.matched:view.counts[count.dataset.wiringCategoryCount];
+ for(const option of $('#wiring-category').options)option.textContent=WIRING_SELECT_LABELS[option.value]+' ('+(option.value==='all'?view.matched:view.counts[option.value])+')';
+ if(wiringState.category==='tnb')root.querySelector('.wiring-tnb-guide').open=true;
+ updateWiringSelection();
+ if(focusResults){$('#wiring-results-title').focus({preventScroll:true});$('#wiring-results-title').scrollIntoView({block:'start',behavior:'instant'});}
+}
+function setWiringCategory(category){
+ wiringState.category=category;wiringState.page=1;renderWiringResults();
+ const heading=$('#wiring-results-title'),bounds=heading.getBoundingClientRect();
+ if(bounds.top<20||bounds.bottom>innerHeight-110)heading.scrollIntoView({block:'start',behavior:'instant'});
 }
 function updateWiringSelection(){
- const root=$('#page-wiring'),count=root.querySelector('#wiring-quote-count');if(!count)return;
+ const root=$('#page-wiring'),items=selection.filter(item=>find(item.id)?.sector==='wiring');
+ document.body.classList.toggle('has-wiring-quote',currentPage==='wiring'&&!!items.length);
+ const count=root.querySelector('#wiring-quote-count');if(!count)return;
  count.textContent=selection.length;
+ count.closest('a').setAttribute('aria-label',`Buka sebut harga, ${selection.length} item`);
+ $('#wiring-selected-count').textContent=getWiringView(wiringState,selection).selectedRows;
  for(const button of root.querySelectorAll('.wiring-add')){
   const product=find(button.dataset.add),quantity=Number(selection.find(item=>item.id===product.id)?.quantity)||0,badge=button.querySelector('.service-quantity-badge');
   badge.hidden=quantity<=0;badge.textContent=quantity;
   button.setAttribute('aria-label',`Tambah ${product.model} ke sebut harga`+(quantity>0?`. Sudah ${quantity} ${product.unit} ditambah; tekan untuk tambah lagi.`:''));
  }
+ for(const element of root.querySelectorAll('[data-wiring-row]')){
+  const row=WIRING_ROWS.find(row=>row.id===element.dataset.wiringRow),text=wiringSelectionText(row,selection),note=element.querySelector('.wiring-row-selection');
+  note.hidden=!text;note.querySelector('span').textContent=text;
+ }
+ const bar=root.querySelector('.wiring-quote-bar');bar.hidden=!items.length;
+ $('#wiring-quote-summary').textContent=`${items.length} pilihan servis`;
+ $('#wiring-quote-bar-count').textContent=items.length;
+ root.classList.toggle('has-wiring-selection',!!items.length);
 }
 function aircondNav(active){return `<a class="quick-tab ${active==='catalog'?'active':''}" href="#aircond" ${active==='catalog'?'aria-current="page"':''}>Katalog aircond</a><a class="quick-tab ${active==='service'?'active':''}" href="#aircond-service" ${active==='service'?'aria-current="page"':''}>Servis &amp; cucian</a>`;}
 function renderAircondService(){
@@ -197,7 +236,7 @@ function updateServiceQuote(){
  document.body.classList.toggle('has-service-quote',currentPage==='aircond-service'&&!!items.length);
 }
 function keepServiceControlVisible(button){
- const bar=$('#page-aircond-service .service-quote-bar');if(!bar||bar.hidden||currentPage!=='aircond-service')return;
+ const bar=currentPage==='wiring'?$('#page-wiring .wiring-quote-bar'):currentPage==='aircond-service'?$('#page-aircond-service .service-quote-bar'):null;if(!bar||bar.hidden||bar.contains(button))return;
  const overlap=button.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+12;
  if(overlap>0)window.scrollBy({top:overlap,behavior:'instant'});
 }
@@ -274,12 +313,25 @@ function navigate(){
  updateCounts();document.title=`AWC | ${ {cctv:'Katalog CCTV',aircond:'Katalog Aircond','aircond-service':'Servis & Cucian Aircond',wiring:'Servis Wiring',extras:'Caj Tambahan',enquiry:'Sebut Harga'}[currentPage]}`;
 }
 document.addEventListener('click',event=>{
+ if(event.target.closest('.skip')){
+  event.preventDefault();const target=$('main>.page:not([hidden]) h1')||$('main');target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});return;
+ }
  const btn=event.target.closest('button');if(!btn)return;
  if(btn.dataset.add){add(btn.dataset.add);return;}
  if(btn.dataset.detail){openDetails(btn.dataset.detail);return;}
  if(btn.dataset.compare){toggleCompare(btn.dataset.compare);return;}
  if(btn.dataset.close){$('#'+btn.dataset.close)?.close();return;}
- if(btn.dataset.wiringSection){$('#wiring-group-'+btn.dataset.wiringSection).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});return;}
+ if(btn.dataset.wiringCategory){setWiringCategory(btn.dataset.wiringCategory);return;}
+ if(btn.dataset.wiringPage){wiringState.page=Number(btn.dataset.wiringPage);renderWiringResults(true);return;}
+ if(btn.dataset.wiringAction){
+  const action=btn.dataset.wiringAction;
+  if(action!=='focus-search'){
+   wiringState.query='';wiringState.page=1;$('#wiring-search').value='';
+   if(action==='reset'){wiringState.category='all';wiringState.selectedOnly=false;}
+   renderWiringResults();
+  }
+  $('#wiring-search').focus({preventScroll:true});$('#wiring-search').scrollIntoView({block:'center',behavior:'instant'});return;
+ }
  if(btn.dataset.quick){quick=btn.dataset.quick;page=1;renderFilterGroups();renderCatalog();return;}
  if(btn.dataset.filterMp){const value=btn.dataset.filterMp,values=filters.mp||[];filters.mp=values.includes(value)?values.filter(v=>v!==value):[...values,value];page=1;renderFilterGroups();renderCatalog();return;}
  if(btn.dataset.pager){page=Number(btn.dataset.pager);renderCatalog();$('#products').scrollIntoView({block:'start'});return;}
@@ -304,7 +356,11 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('change',event=>{
  const el=event.target;
- if(el.id==='wiring-cable'){wiringCable=el.value;renderWiring();$('#wiring-cable').focus({preventScroll:true});return;}
+ if(el.id==='wiring-cable'){wiringState.cableType=el.value;renderWiringResults();return;}
+ if(el.id==='wiring-category'){setWiringCategory(el.value);return;}
+ if(el.id==='wiring-selected'){wiringState.selectedOnly=el.checked;wiringState.page=1;renderWiringResults();return;}
+ if(el.id==='wiring-sort'){wiringState.sort=el.value;wiringState.page=1;renderWiringResults();return;}
+ if(el.id==='wiring-page-size'){wiringState.pageSize=Number(el.value);wiringState.page=1;renderWiringResults();return;}
  if(el.dataset.filter){const key=el.dataset.filter,values=filters[key]||[];filters[key]=el.checked?[...values,el.value]:values.filter(v=>v!==el.value);page=1;renderCatalog();}
  if(el.id==='sort'){sort=el.value;page=1;renderCatalog();}
  if(el.id==='page-size'){pageSize=Number(el.value);page=1;renderCatalog();}
@@ -312,6 +368,7 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('input',event=>{
  const el=event.target;
+ if(el.id==='wiring-search'){wiringState.query=el.value;wiringState.page=1;renderWiringResults();return;}
  if(el.id==='search'){query=el.value.trim();page=1;renderCatalog();}
  if(el.id==='min-price'||el.id==='max-price'){page=1;renderCatalog();}
  if(el.dataset.quantity){const item=selection.find(x=>x.id===el.dataset.quantity);if(item){item.quantity=el.value===''?'':Number(el.value);el.setAttribute('aria-invalid',String(!validQuantity(item.quantity,find(item.id))));save();updatePreview();}}
@@ -321,8 +378,8 @@ document.addEventListener('input',event=>{
  if(el.dataset.customName){const item=selection.find(x=>x.id===el.dataset.customName);if(item?.custom){item.custom.name=el.value.slice(0,200);save();}}
  if(el.dataset.customUnit){const item=selection.find(x=>x.id===el.dataset.customUnit);if(item?.custom&&CUSTOM_UNITS.includes(el.value)){item.custom.unit=el.value;save();}}
 });
-document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&['cctv','aircond'].includes(currentPage)&&!$('dialog[open]')){event.preventDefault();$('#search').focus();}});
-document.addEventListener('focusin',event=>{if(event.target.matches('.service-rate'))keepServiceControlVisible(event.target);});
+document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable&&['cctv','aircond','wiring'].includes(currentPage)&&!$('dialog[open]')){event.preventDefault();$(currentPage==='wiring'?'#wiring-search':'#search').focus();}});
+document.addEventListener('focusin',event=>{if(event.target.matches('.service-rate')||(currentPage==='wiring'&&event.target.closest('#page-wiring')))keepServiceControlVisible(event.target);});
 for(const dialog of $$('dialog')){dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});}
 $('#filter-drawer').addEventListener('close',finishFilters);
 window.addEventListener('hashchange',()=>{navigate();window.scrollTo({top:0,behavior:'instant'});});
