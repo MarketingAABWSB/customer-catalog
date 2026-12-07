@@ -264,15 +264,16 @@ function downloadEnquiry(){downloadBlob(new Blob([enquiryText()],{type:'text/pla
 async function downloadPdf(kind,button){
  if(kind==='quote'&&!selection.length)return;
  const snapshot=quoteSnapshot(),catalogProducts=sectionProducts(),catalogSector=sector;
- const label=button.textContent;button.disabled=true;button.textContent='Menyediakan PDF...';
+ const markup=button.innerHTML;button.disabled=true;button.setAttribute('aria-busy','true');button.innerHTML=icon('clock')+'<span>Menyediakan PDF...</span>';
  try{
   const pdf=await import('./customer-pdf.mjs');
   if(kind==='quote'){downloadBlob(await pdf.quotationPdf(snapshot),snapshot.reference+'.pdf');}
   else if(kind==='service'){downloadBlob(await pdf.servicePricelistPdf(snapshot.date),'AWC-Harga-Servis-Cucian-Aircond.pdf');}
+  else if(kind==='wiring'){downloadBlob(await pdf.wiringPricelistPdf(snapshot.date),'AWC-Harga-Wiring-Pemasangan.pdf');}
   else {const title=catalogSector==='aircond'?'Katalog Aircond':'Katalog CCTV';downloadBlob(await pdf.catalogPdf(title,catalogProducts,snapshot.date),'AWC-'+title.replaceAll(' ','-')+'.pdf');}
   toast('PDF berjaya dimuat turun.');
  }catch(error){console.error('PDF export failed',error);toast('PDF belum dapat disediakan. Sila cuba lagi.');}
- finally{button.disabled=false;button.textContent=label;}
+ finally{button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=markup;}
 }
 function renderExtras(){
  $('#page-extras').innerHTML=`<div class="pageheading"><h1>Caj tambahan</h1><a class="button dark" href="#enquiry">Buka sebut harga</a></div><div class="wiring-grid extras-grid">${EXTRAS.map(p=>`<article class="service-card"><span class="service-icon">${svg('wiring')}</span><h2>${esc(p.model)}</h2><p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}">Tambah ke sebut harga</button></article>`).join('')}</div>`;
@@ -350,6 +351,7 @@ document.addEventListener('click',event=>{
  if(btn.dataset.action==='quote-pdf')downloadPdf('quote',btn);
  if(btn.dataset.action==='catalog-pdf')downloadPdf('catalog',btn);
  if(btn.dataset.action==='service-pdf')downloadPdf('service',btn);
+ if(btn.dataset.action==='wiring-pdf')downloadPdf('wiring',btn);
  if(btn.dataset.action==='save-draft')saveDraft();
  if(btn.dataset.action==='new-quote')startQuote();
  if(btn.dataset.action==='custom-extra')addCustom();

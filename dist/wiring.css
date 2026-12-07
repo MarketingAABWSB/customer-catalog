@@ -2,8 +2,9 @@
 #page-wiring .pageheading{margin-bottom:22px;align-items:center}
 #page-wiring .pageheading h1{font-size:28px;line-height:1.3;letter-spacing:-.8px}
 #page-wiring .pageheading p{margin-top:6px;font-size:15px;max-width:none}
-#page-wiring .pageheading>.button{margin:0;font-size:14px;gap:8px;flex-shrink:0}
-#page-wiring .pageheading>.button .count{background:var(--mint);color:var(--ink);font-size:12px}
+#page-wiring .wiring-page-actions{flex-wrap:nowrap}
+#page-wiring .wiring-page-actions>.button{margin:0;font-size:14px;gap:8px;flex-shrink:0;min-height:44px;transition:background-color .15s,border-color .15s,transform .12s}
+#page-wiring .wiring-page-actions .count{background:var(--mint);color:var(--ink);font-size:12px}
 #page-wiring :is(button,a,input,select,summary):focus-visible,#wiring-results-title:focus,#page-wiring h1[tabindex="-1"]:focus{outline:3px solid var(--green);outline-offset:3px}
 #page-wiring h1[tabindex="-1"]{scroll-margin-top:20px}
 .wiring-controls{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px}
@@ -112,6 +113,7 @@
  .wiring-tnb-cases{grid-template-columns:1fr;gap:16px}
 }
 @media(max-width:1000px){
+ #page-wiring .pageheading{align-items:flex-start;flex-direction:column}
  .wiring-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
  .wiring-search-field{grid-column:1/-1}
  .wiring-controls .wiring-category-field{display:flex}
@@ -124,11 +126,13 @@
 }
 @media(max-width:600px){
  #page-wiring{padding-top:20px}
- #page-wiring .pageheading{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;margin-bottom:20px;align-items:start}
+ #page-wiring .pageheading{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;margin-bottom:20px;align-items:start}
  #page-wiring .pageheading h1{font-size:24px}
- #page-wiring .pageheading>.button{position:relative;width:44px;height:44px;padding:0;font-size:0;gap:0}
- #page-wiring .pageheading>.button>.icon{width:20px;height:20px}
- #page-wiring .pageheading>.button .count{position:absolute;top:-6px;right:-6px;margin:0;min-width:20px;padding:2px 4px;text-align:center;border:2px solid var(--paper)}
+ #page-wiring .wiring-page-actions{gap:8px}
+ #page-wiring .wiring-page-actions>.button{position:relative;width:44px;height:44px;padding:0;font-size:0;gap:0}
+ #page-wiring .wiring-page-actions .wiring-action-label,#page-wiring .wiring-page-actions button[aria-busy=true]>span{display:none}
+ #page-wiring .wiring-page-actions>.button>.icon{width:20px;height:20px}
+ #page-wiring .wiring-page-actions .count{position:absolute;top:-6px;right:-6px;margin:0;min-width:20px;padding:2px 4px;text-align:center;border:2px solid var(--paper)}
  .wiring-controls{grid-template-columns:minmax(0,1fr);gap:12px}
  .wiring-controls label:not(.wiring-search-field>label){flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
  .wiring-controls select{width:calc(100% - 90px)!important}
@@ -150,4 +154,4 @@
  .wiring-quote-bar .button{flex:1;padding:10px 8px;gap:6px}
  .wiring-quote-bar .icon{width:16px;height:16px}
 }
-@media(prefers-reduced-motion:reduce){.wiring-add{transition:none}.wiring-add:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.wiring-add,#page-wiring .wiring-page-actions>.button{transition:none}.wiring-add:active{transform:none}}

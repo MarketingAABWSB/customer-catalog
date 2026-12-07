@@ -1,4 +1,5 @@
 import {SERVICE_GROUPS,SERVICE_TYPES} from './aircond-services.mjs';
+import {WIRING_GROUPS,TNB_GUIDANCE,wiringPriceLabel} from './wiring-services.mjs';
 const GREEN='#203B34',GRAY='#52675B',LIGHT='#F1F6F2';
 const currency=v=>v==null?'BELUM DIISI':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
 const text=v=>String(v??'').normalize('NFKC').replaceAll('★',' Star');
@@ -59,5 +60,41 @@ export function servicePricelistDefinition(date,logo){
  ]};
 }
 export async function servicePricelistPdf(date){await prepare();return blob(servicePricelistDefinition(date,await photoData('assets/LOGO_AWC.png')));}
+export function wiringPricelistDefinition(date,logo){
+ let number=0;
+ const rowsCount=WIRING_GROUPS.reduce((sum,group)=>sum+group.rows.length,0);
+ const tables=WIRING_GROUPS.map(group=>({
+  ...(['home','tnb'].includes(group.id)?{pageBreak:'before'}:{}),margin:[0,14,0,0],
+  table:{headerRows:2,keepWithHeaderRows:1,dontBreakRows:true,widths:[20,'*',126],body:[
+   [{colSpan:3,fillColor:LIGHT,stack:[{text:group.name,fontSize:12,bold:true},{text:group.description,fontSize:9,color:GRAY,margin:[0,5,0,0]}],margin:[0,5,0,5]},'',''],
+   [headerCell('NO.'),headerCell('SERVIS & SKOP RINGKAS'),headerCell('HARGA RUJUKAN',true)],
+   ...group.rows.map(row=>[
+    {text:String(++number).padStart(2,'0'),color:GRAY,fontSize:9},
+    {stack:[{text:row.name,bold:true,fontSize:10},{text:row.description,fontSize:9,color:GRAY,lineHeight:1.25,margin:[0,4,0,0]}]},
+    {alignment:'right',stack:[
+     ...row.options.map(product=>({text:(product.cableType?{standard:'Biasa',sirim:'SIRIM',jkr:'Spesifikasi JKR'}[product.cableType]+': ':'')+wiringPriceLabel(product),fontSize:9.5,bold:true,margin:[0,0,0,3]})),
+     {text:'/ '+row.unit,fontSize:8.5,color:GRAY}
+    ]}
+   ])
+  ]},layout:{...layout,paddingTop:()=>7,paddingBottom:()=>7}
+ }));
+ return {...base,pageMargins:[38,35,38,40],info:{title:'AWC Harga Wiring & Pemasangan',author:'Azam Work Construction'},
+  header:page=>page>1?{text:'AWC | Wiring & pemasangan',fontSize:8,color:GRAY,margin:[38,14,38,0]}:null,
+  content:[
+   heading('Wiring & pemasangan',date,logo),
+   {text:`${rowsCount} servis | ${WIRING_GROUPS.length} kategori | Harga dalam RM`,bold:true,fontSize:10,margin:[0,0,0,7]},
+   {text:'Senarai penuh termasuk semua pilihan kabel. Harga rujukan tertakluk skop dan keadaan tapak. Harga julat, kadar bermula dan kerja khas perlu disahkan dalam sebut harga.',fontSize:9,color:GRAY,lineHeight:1.3,margin:[0,0,0,2]},
+   ...tables,
+   {text:'Bila perlu permohonan TNB?',bold:true,fontSize:13,margin:[0,22,0,9]},
+   {text:'Penambahan point dinilai mengikut pendawaian dan kapasiti sedia ada. Keperluan naik taraf atau permohonan TNB dimaklumkan selepas semakan.',fontSize:9.5,color:GRAY,margin:[0,0,0,12]},
+   ...TNB_GUIDANCE.cases.map(item=>({unbreakable:true,stack:[{text:item.name,bold:true,fontSize:10},{text:item.description,fontSize:9.5,color:GRAY,margin:[0,4,0,0]}],margin:[0,0,0,12]})),
+   {text:'Untuk bekalan baharu atau naik taraf sehingga 100A, lantik kontraktor elektrik berdaftar dengan Suruhanjaya Tenaga untuk mengurus dokumen dan permohonan melalui myTNB. Meter dan sambungan bekalan dipasang oleh TNB.',fontSize:9.5,color:GRAY,margin:[0,0,0,12]},
+   {text:'RM400 - RM1,000 ialah anggaran upah pengurusan kontraktor sahaja. Caj sambungan rasmi TNB, deposit keselamatan dan duti setem adalah berasingan, mengikut penilaian TNB.',fontSize:9.5,bold:true,color:GREEN,margin:[0,0,0,14]},
+   {text:'Rujukan rasmi TNB',bold:true,fontSize:10,margin:[0,0,0,6]},
+   ...[['Panduan permohonan',TNB_GUIDANCE.supplyUrl],['Perkhidmatan alih meter',TNB_GUIDANCE.relocationUrl],['Portal myTNB',TNB_GUIDANCE.portalUrl]].map(([label,url])=>({text:label+': '+url,link:url,color:GREEN,decoration:'underline',fontSize:8.5,margin:[0,0,0,6]})),
+   {text:'Rujukan TNB disemak '+TNB_GUIDANCE.checked+'.',fontSize:8.5,color:GRAY,margin:[0,4,0,0]}
+  ]};
+}
+export async function wiringPricelistPdf(date){await prepare();return blob(wiringPricelistDefinition(date,await photoData('assets/LOGO_AWC.png')));}
 export async function quotationPdf(snapshot){await prepare();return blob(quotationDefinition(snapshot,await photoData('assets/LOGO_AWC.png')));}
 export async function catalogPdf(title,products,date){await prepare();const photos={};await Promise.all(products.filter(p=>p.image).map(async p=>{try{photos[p.id]=await photoData(p.image);}catch{}}));return blob(catalogDefinition(title,products,date,await photoData('assets/LOGO_AWC.png'),photos));}

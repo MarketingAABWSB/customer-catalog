@@ -6,7 +6,7 @@ import {normalizeQuote,customProduct} from '../dist/customer-drafts.mjs';
 import {AIRCOND_SERVICES,serviceId} from '../dist/aircond-services.mjs';
 import {WIRING_PRODUCTS,WIRING_GROUPS,WIRING_CABLE_OPTIONS,LEGACY_WIRING} from '../dist/wiring-services.mjs';
 import {quoteText} from '../dist/customer-quote-ui.mjs';
-import {quotationDefinition} from '../dist/customer-pdf.mjs';
+import {quotationDefinition,wiringPricelistDefinition} from '../dist/customer-pdf.mjs';
 import {WIRING_ROWS,newWiringState,getWiringView,wiringSelectionText} from '../dist/wiring-browser.mjs';
 const cctv=JSON.parse(readFileSync(new URL('../dist/cctv.json',import.meta.url),'utf8')).products;
 const aircond=JSON.parse(readFileSync(new URL('../dist/aircond.json',import.meta.url),'utf8')).products;
@@ -147,4 +147,17 @@ test('wiring pagination bounds results and selected-only includes every cable gr
  assert.equal(getWiringView({...state,selectedOnly:true},[]).total,0);
  const sorted=getWiringView({...state,sort:'price-low',pageSize:24});
  assert.equal(sorted.rows[0].options[0].price.amount,20);
+});
+
+test('wiring PDF includes every service, all cable grades, units and reference price types',()=>{
+ const definition=wiringPricelistDefinition('7 Disember 2026','logo'),tables=definition.content.filter(item=>item.table);
+ assert.equal(tables.length,7);
+ const rows=tables.flatMap(item=>item.table.body.slice(2));
+ assert.equal(rows.length,59);assert.deepEqual(rows.map(row=>row[0].text),Array.from({length:59},(_,index)=>String(index+1).padStart(2,'0')));
+ assert.deepEqual(rows.map(row=>row[1].stack[0].text),WIRING_GROUPS.flatMap(group=>group.rows.map(row=>row.name)));
+ const contents=JSON.stringify(definition.content);
+ for(const value of ['2.5 mm²','Submain 16 mm² × 4','Biasa: RM350','SIRIM: RM550','Spesifikasi JKR: RM1,800','RM800 - RM1,200','RM2,500 - RM3,800','Dari RM250','Dari RM450','Ikut sebut harga','/ permohonan','/ m'])assert(contents.includes(value),value);
+ assert(contents.includes('RM400 - RM1,000 ialah anggaran upah pengurusan kontraktor sahaja'));
+ assert(contents.includes('deposit keselamatan dan duti setem adalah berasingan'));
+ assert.equal(definition.content.filter(item=>item.link).length,3);
 });
