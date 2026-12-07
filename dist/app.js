@@ -53,7 +53,7 @@ function deleteDraft(id){
  try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;renderEnquiry();toast('Draf dipadam.');}catch{toast('Draf tidak dapat dipadam.');}
 }
 function addCustom(){const id='custom-'+newId();selection.push({id,custom:{name:'Item tambahan',unit:'unit'},quantity:1,sellingRate:null});save();renderEnquiry();$('[data-custom-name="'+id+'"]').focus();}
-function updateCounts(){const n=selection.length;$('#nav-count').textContent=n;$('#heading-count').textContent=n;updateServiceQuote();updateWiringSelection();}
+function updateCounts(){const n=selection.length;$$('#nav-count,#heading-count,#extras-quote-count').forEach(el=>el.textContent=n);$('#extras-quote-count')?.closest('a').setAttribute('aria-label',`Buka sebut harga, ${n} item`);updateServiceQuote();updateWiringSelection();}
 function add(id){
  if(!find(id))return;const item=selection.find(x=>x.id===id);
  const limit=allowsDecimalQuantity(find(id))?99999:99;if(item&&Number(item.quantity)+1>limit){toast('Kuantiti maksimum telah dicapai.');return;}
@@ -276,7 +276,7 @@ async function downloadPdf(kind,button){
  finally{button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=markup;}
 }
 function renderExtras(){
- $('#page-extras').innerHTML=`<div class="pageheading"><h1>Caj tambahan</h1><a class="button dark" href="#enquiry">Buka sebut harga</a></div><div class="wiring-grid extras-grid">${EXTRAS.map(p=>`<article class="service-card"><span class="service-icon">${svg('wiring')}</span><h2>${esc(p.model)}</h2><p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}">Tambah ke sebut harga</button></article>`).join('')}</div>`;
+ $('#page-extras').innerHTML=`<div class="pageheading"><div><h1>Caj tambahan</h1></div><div class="pageheading-actions"><a class="button dark" href="#enquiry" aria-label="Buka sebut harga" title="Buka sebut harga">${icon('file')}<span class="quote-action-label">Buka sebut harga</span><span id="extras-quote-count" class="count">0</span></a></div></div><div class="wiring-grid extras-grid">${EXTRAS.map(p=>`<article class="service-card"><span class="service-icon">${svg('wiring')}</span><h2>${esc(p.model)}</h2><p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}">Tambah ke sebut harga</button></article>`).join('')}</div>`;
 }
 let filterScroll=null;
 function openFilters(){

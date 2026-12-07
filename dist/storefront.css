@@ -68,11 +68,11 @@
  .pageheading-actions{max-width:none}
 }
 @media(max-width:600px){
- #page-catalog .pageheading-actions{flex-wrap:nowrap;gap:8px}
- #page-catalog .pageheading-actions .button{width:44px;min-width:44px;padding:12px}
- #page-catalog .catalog-action-label{display:none}
- #page-catalog .pageheading-actions .button.dark{position:relative}
- #heading-count{position:absolute;top:-7px;right:-7px;min-width:24px;min-height:24px;padding:2px 4px;border:2px solid var(--paper);font-size:12px;line-height:16px}
+ :is(#page-catalog,#page-extras) .pageheading-actions{flex-wrap:nowrap;gap:8px}
+ :is(#page-catalog,#page-extras) .pageheading-actions .button{width:44px;min-width:44px;padding:12px}
+ #page-catalog .catalog-action-label,#page-extras .quote-action-label{display:none}
+ :is(#page-catalog,#page-extras) .pageheading-actions .button.dark{position:relative}
+ :is(#heading-count,#extras-quote-count){position:absolute;top:-7px;right:-7px;min-width:24px;min-height:24px;padding:2px 4px;border:2px solid var(--paper);font-size:12px;line-height:16px}
  .list .customer-price{grid-column:2;grid-row:auto;margin:0}
  .list .customer-price .price-amount{font-size:19px;margin:3px 0}
  .list .customer-price>strong{font-size:13px}
