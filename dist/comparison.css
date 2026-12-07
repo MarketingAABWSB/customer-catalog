@@ -2,23 +2,26 @@
   .compare-toggle-label{display:none}
   .compare-dialog{height:min(850px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);overflow:hidden}
   #compare-content{height:100%;display:flex;flex-direction:column;min-height:0}
-  .compare-dialog .dialog-header{position:relative;flex-shrink:0;gap:12px}
+  .compare-dialog .dialog-header{position:relative;flex-shrink:0;gap:12px;padding:14px 20px}
   .compare-dialog .dialog-header .close-btn{flex-shrink:0;min-width:44px;min-height:44px}
   .compare-dialog .dialog-header h2{overflow-wrap:anywhere}
-  .compare-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+  .compare-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding:16px 20px}
   .compare-controls{flex-shrink:0;gap:8px;margin-bottom:12px;min-height:44px}
   .compare-controls .check-row{margin:0;min-height:44px}
   .compare-scroll-hint{flex-shrink:0;margin-bottom:12px;font-size:13px;line-height:1.5;color:var(--secondary,var(--text))}
   .compare-table-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;isolation:isolate;border:1px solid var(--line);border-radius:8px}
-  .compare-table{border-collapse:separate;border-spacing:0}
+  .compare-table{width:100%;border-collapse:separate;border-spacing:0}
+  .compare-table th,.compare-table td{padding:12px;font-size:14px;line-height:1.5}
   .compare-table thead th{position:sticky;top:0;z-index:2;background:#f1f5ed;border-bottom:1px solid var(--line)}
   .compare-table th:first-child,.compare-table td:first-child{position:sticky;left:0;box-shadow:2px 0 0 var(--line)}
   .compare-table thead th:first-child{z-index:3}
-  .compare-table td:first-child{z-index:1;background:var(--paper);color:var(--ink);font-weight:600}
-  .compare-table .different td:first-child{background:var(--light)}
+  .compare-table tbody th{z-index:1;background:var(--paper);color:var(--ink);font-weight:600;white-space:normal}
+  .compare-table .different th{background:var(--light)}
   .compare-product-head .close-btn{width:44px;height:44px;top:0;right:0}
-  .compare-product-head{padding-top:44px}
-  .compare-product-head .button{min-height:44px}
+  .compare-product-head{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:8px 12px;min-height:0;padding:0}
+  .compare-product-head img{grid-column:1;grid-row:1;width:72px;height:56px;max-width:100%;object-fit:contain;flex:none}
+  .compare-product-head strong{grid-column:2;grid-row:1;min-height:0;margin:0;font-size:16px;line-height:1.4}
+  .compare-product-head .button{grid-column:1/-1;min-height:44px;margin:0;padding:9px 12px;font-size:14px}
   .compare-body>.source-note{flex-shrink:0;margin:12px 0 0;font-size:13px;line-height:1.5}
   .compare-body>.empty-state{overflow:auto}
   @media(max-width:800px){
@@ -31,9 +34,9 @@
     .compare-table{--compare-model-width:clamp(146px,calc(100vw - 160px),210px);min-width:max(100%,calc(108px + var(--compare-model-count,2)*var(--compare-model-width)));width:max(100%,calc(108px + var(--compare-model-count,2)*var(--compare-model-width)))}
     .compare-table th:first-child,.compare-table td:first-child{width:108px}
     .compare-table th,.compare-table td{padding:10px;font-size:14px}
-    .compare-product-head{min-height:0;padding-top:0;gap:5px}
+    .compare-product-head{grid-template-columns:minmax(0,1fr);gap:8px}
     .compare-product-head img{display:none}
-    .compare-product-head strong{padding-right:40px;min-height:44px;font-size:15px;line-height:1.4}
+    .compare-product-head strong{grid-column:1;min-height:0;padding:0;font-size:15px;line-height:1.4}
     .compare-product-head>span{font-size:13px;min-height:20px}
     .compare-product-head .button{font-size:13px;padding:8px;gap:6px}
     .compare-tray{max-width:calc(100% - 24px);bottom:max(12px,env(safe-area-inset-bottom));gap:8px}
@@ -52,10 +55,8 @@
     .compare-scroll-hint{margin-bottom:8px}
   }
   @media(max-height:450px){
-    .compare-body{overflow:auto}
-    .compare-table-scroll{flex:none;min-height:300px}
-    .compare-product-head{min-height:0;padding-top:0}
+    .compare-product-head{grid-template-columns:minmax(0,1fr);gap:6px}
     .compare-product-head img{display:none}
-    .compare-product-head strong{padding-right:44px;min-height:44px;font-size:15px;line-height:1.4}
+    .compare-product-head strong{grid-column:1;min-height:0;padding:0;font-size:15px;line-height:1.4}
   }
 }
