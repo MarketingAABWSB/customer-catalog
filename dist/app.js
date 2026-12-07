@@ -215,9 +215,9 @@ function renderAircondService(){
  </tbody>`).join('');
  $('#page-aircond-service').innerHTML=`<div class="pageheading"><h1>Servis &amp; cucian aircond</h1><div class="pageheading-actions"><button class="button outline" data-action="service-pdf">${icon('download')} Muat turun PDF</button><a class="button dark" href="#enquiry">${icon('file')} Buka sebut harga</a></div></div>
   <nav class="quick-tabs aircond-sections" aria-label="Bahagian aircond">${aircondNav('service')}</nav>
-  <p id="service-price-help" class="service-price-help">Harga seunit. Tekan + untuk tambah servis, kemudian pilih Lihat sebut harga.</p>
+  <p id="service-price-help" class="service-price-help">Harga seunit. Tekan + untuk tambah servis, kemudian pilih Buka sebut harga.</p>
   <table class="service-price-table" aria-label="Senarai harga servis dan cucian aircond" aria-describedby="service-price-help"><colgroup><col><col><col><col></colgroup><thead><tr><th scope="col">Kapasiti</th>${methods}</tr></thead>${groups}</table>
-  <div class="service-quote-bar" hidden><span id="service-quote-summary"></span><a class="button mint" href="#enquiry">${icon('file')} Lihat sebut harga</a></div>`;
+  <div class="service-quote-bar" hidden><span id="service-quote-summary"></span><a class="button mint" href="#enquiry">${icon('file')} Buka sebut harga</a></div>`;
 }
 function updateServiceQuote(){
  const root=$('#page-aircond-service'),bar=root.querySelector('.service-quote-bar');

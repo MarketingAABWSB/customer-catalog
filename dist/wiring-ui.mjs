@@ -17,7 +17,7 @@ function tnbGuide(){return `<details class="wiring-tnb-guide"><summary><span><st
 
 export function wiringMarkup(state){
  const categories=[{id:'all'},...WIRING_GROUPS];
- return `<div class="pageheading"><div><h1>Wiring &amp; pemasangan</h1><p>Cari servis yang diperlukan dan tambah ke sebut harga.</p></div><a class="button dark" href="#enquiry">${icon('file')} Sebut harga <span class="count" id="wiring-quote-count">0</span></a></div>
+ return `<div class="pageheading"><div><h1>Wiring &amp; pemasangan</h1><p>Cari servis yang diperlukan dan tambah ke sebut harga.</p></div><a class="button dark" href="#enquiry">${icon('file')} Buka sebut harga <span class="count" id="wiring-quote-count">0</span></a></div>
  <div class="wiring-controls">
   <div class="wiring-search-field" role="search" aria-label="Carian servis"><label for="wiring-search">Cari servis</label><div class="wiring-searchbox">${icon('search')}<input id="wiring-search" type="search" placeholder="Contoh: soket, kipas, TV bracket" value="${esc(state.query)}" autocomplete="off" spellcheck="false" aria-controls="wiring-results"><button data-wiring-action="clear-query" aria-label="Padam carian" ${state.query?'':'hidden'}>${icon('x')}</button></div></div>
   <label class="wiring-category-field" for="wiring-category">Kategori<select id="wiring-category" aria-controls="wiring-results">${categories.map(group=>`<option value="${group.id}" ${state.category===group.id?'selected':''}>${esc(WIRING_SELECT_LABELS[group.id]||group.name)}</option>`).join('')}</select></label>
@@ -30,7 +30,7 @@ export function wiringMarkup(state){
    <p class="wiring-price-note">Harga rujukan tertakluk skop tapak. Buka nama servis untuk butiran; tekan + untuk tambah.</p>
    ${tnbGuide()}
   </div></div>
- <div class="wiring-quote-bar" hidden><span id="wiring-quote-summary"></span><button class="button outline" data-wiring-action="focus-search">${icon('search')} Carian</button><a class="button mint" href="#enquiry">Sebut harga <span id="wiring-quote-bar-count">0</span> ${icon('arrow')}</a></div>`;
+ <div class="wiring-quote-bar" hidden><span id="wiring-quote-summary"></span><button class="button outline" data-wiring-action="focus-search">${icon('search')} Carian</button><a class="button mint" href="#enquiry">Buka sebut harga <span id="wiring-quote-bar-count">0</span> ${icon('arrow')}</a></div>`;
 }
 
 export function wiringResultsMarkup(view,state,selection,openRows=new Set()){
