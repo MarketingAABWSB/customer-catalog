@@ -16,6 +16,7 @@ let selection=[],customer=initialQuote.customer,quoteReference=initialQuote.refe
 const storageKey='awc-customer-selling-quote-v2';
 const draftsKey='awc-customer-drafts-v1';
 let toastTimer;
+const serviceFeedbackTimers=new WeakMap();
 const find=id=>products.find(p=>p.id===id)||customProduct(selection.find(item=>item.id===id));
 const wiring=[
  {id:'wiring-plug',model:'Plug point tambahan',summary:'Point soket dari punca yang sesuai, mengikut kedudukan dan laluan kabel di tapak.',scope:'Bilangan point, jenis soket, punca bekalan, panjang kabel dan laluan conduit disahkan dalam sebut harga.'},
@@ -53,11 +54,15 @@ function deleteDraft(id){
  try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;renderEnquiry();toast('Draf dipadam.');}catch{toast('Draf tidak dapat dipadam.');}
 }
 function addCustom(){const id='custom-'+newId();selection.push({id,custom:{name:'Item tambahan',unit:'unit'},quantity:1,sellingRate:null});save();renderEnquiry();$('[data-custom-name="'+id+'"]').focus();}
-function updateCounts(){const n=selection.length;$('#nav-count').textContent=n;$('#heading-count').textContent=n;}
+function updateCounts(){const n=selection.length;$('#nav-count').textContent=n;$('#heading-count').textContent=n;updateServiceQuote();}
 function add(id){
  if(!find(id))return;const item=selection.find(x=>x.id===id);
  const limit=find(id).sector==='extra'?99999:99;if(item&&Number(item.quantity)>=limit){toast('Kuantiti maksimum telah dicapai.');return;}
- if(item)item.quantity=(Number(item.quantity)||0)+1;else selection.push({id,quantity:1});save();toast('Ditambah ke sebut harga.');
+ if(item)item.quantity=(Number(item.quantity)||0)+1;else selection.push({id,quantity:1});save();
+ if(currentPage==='aircond-service'&&find(id).sector==='service'){
+  confirmServiceAdd(id);
+  toast(`Ditambah ke sebut harga. Kuantiti servis ini: ${selection.find(item=>item.id===id).quantity} unit.`);
+ }else toast('Ditambah ke sebut harga.');
  if(currentPage==='enquiry')renderEnquiry();
 }
 function sectionProducts(){return products.filter(p=>p.sector===sector);}
@@ -160,12 +165,40 @@ function renderAircondService(){
  const methods=SERVICE_TYPES.map(type=>`<th id="service-method-${type.id}" scope="col">${type.name.split(' ').map(word=>`<span>${esc(word)}</span>`).join(' ')}</th>`).join('');
  const groups=SERVICE_GROUPS.map(group=>`<tbody aria-labelledby="service-group-${group.id}">
   <tr class="service-group"><th id="service-group-${group.id}" scope="rowgroup" colspan="4">${esc(group.name)}</th></tr>
-  ${group.rows.map(row=>`<tr class="service-capacity-row"><th id="${serviceId(group.id,row.capacity,'capacity')}" scope="row"><span class="service-capacity-value">${esc(row.capacity.replace('HP',''))}</span> HP</th>${SERVICE_TYPES.map((type,i)=>`<td headers="service-group-${group.id} ${serviceId(group.id,row.capacity,'capacity')} service-method-${type.id}"><button class="service-rate" data-add="${serviceId(group.id,row.capacity,type.id)}" aria-label="Tambah ${esc(type.name)} ${esc(group.name)} ${esc(row.capacity)}, RM${row.rates[i]} seunit, ke sebut harga"><span>RM${row.rates[i]}</span>${icon('plus')}</button></td>`).join('')}</tr>`).join('')}
+  ${group.rows.map(row=>`<tr class="service-capacity-row"><th id="${serviceId(group.id,row.capacity,'capacity')}" scope="row"><span class="service-capacity-value">${esc(row.capacity.replace('HP',''))}</span> HP</th>${SERVICE_TYPES.map((type,i)=>`<td headers="service-group-${group.id} ${serviceId(group.id,row.capacity,'capacity')} service-method-${type.id}"><button class="service-rate" data-add="${serviceId(group.id,row.capacity,type.id)}" aria-label="Tambah ${esc(type.name)} ${esc(group.name)} ${esc(row.capacity)}, RM${row.rates[i]} seunit, ke sebut harga"><span class="service-price">RM${row.rates[i]}</span><span class="service-add-control" aria-hidden="true"><span class="service-add-plus">${icon('plus')}</span><span class="service-add-check">${icon('check')}</span><span class="service-add-label"><span class="service-add-default">Tambah</span><span class="service-add-done">Ditambah</span></span><span class="service-quantity-badge" hidden></span></span></button></td>`).join('')}</tr>`).join('')}
  </tbody>`).join('');
  $('#page-aircond-service').innerHTML=`<div class="pageheading"><h1>Servis &amp; cucian aircond</h1><div class="pageheading-actions"><button class="button outline" data-action="service-pdf">${icon('download')} Muat turun PDF</button><a class="button dark" href="#enquiry">${icon('file')} Buka sebut harga</a></div></div>
   <nav class="quick-tabs aircond-sections" aria-label="Bahagian aircond">${aircondNav('service')}</nav>
-  <p id="service-price-help" class="service-price-help">Harga seunit. Tekan harga untuk tambah ke sebut harga.</p>
-  <table class="service-price-table" aria-label="Senarai harga servis dan cucian aircond" aria-describedby="service-price-help"><colgroup><col><col><col><col></colgroup><thead><tr><th scope="col">Kapasiti</th>${methods}</tr></thead>${groups}</table>`;
+  <p id="service-price-help" class="service-price-help">Harga seunit. Tekan + untuk tambah servis, kemudian pilih Lihat sebut harga.</p>
+  <table class="service-price-table" aria-label="Senarai harga servis dan cucian aircond" aria-describedby="service-price-help"><colgroup><col><col><col><col></colgroup><thead><tr><th scope="col">Kapasiti</th>${methods}</tr></thead>${groups}</table>
+  <div class="service-quote-bar" hidden><span id="service-quote-summary"></span><a class="button mint" href="#enquiry">${icon('file')} Lihat sebut harga</a></div>`;
+}
+function updateServiceQuote(){
+ const root=$('#page-aircond-service'),bar=root.querySelector('.service-quote-bar');
+ if(!bar)return;
+ const items=selection.filter(item=>find(item.id)?.sector==='service'),quantities=new Map(items.map(item=>[item.id,Number(item.quantity)||0]));
+ for(const button of root.querySelectorAll('.service-rate')){
+  const product=find(button.dataset.add),quantity=quantities.get(product.id)||0,badge=button.querySelector('.service-quantity-badge');
+  button.classList.toggle('is-added',quantity>0);badge.hidden=quantity<=0;badge.textContent=quantity;
+  const action=`Tambah ${product.method} ${product.category} ${product.capacity}, RM${product.price.amount} seunit, ke sebut harga`;
+  button.setAttribute('aria-label',action+(quantity>0?`. Sudah ${quantity} unit ditambah; tekan untuk tambah lagi.`:''));
+  button.title=quantity>0?`${quantity} unit ditambah. Tambah satu lagi`:'Tambah ke sebut harga';
+ }
+ const units=items.reduce((sum,item)=>sum+(validQuantity(item.quantity,find(item.id))?Number(item.quantity):0),0);
+ $('#service-quote-summary').textContent=items.every(item=>validQuantity(item.quantity,find(item.id)))?`${units} unit servis dalam sebut harga`:`${items.length} pilihan servis dalam sebut harga`;
+ bar.hidden=!items.length;root.classList.toggle('has-service-selection',!!items.length);
+ document.body.classList.toggle('has-service-quote',currentPage==='aircond-service'&&!!items.length);
+}
+function keepServiceControlVisible(button){
+ const bar=$('#page-aircond-service .service-quote-bar');if(!bar||bar.hidden||currentPage!=='aircond-service')return;
+ const overlap=button.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+12;
+ if(overlap>0)window.scrollBy({top:overlap,behavior:'instant'});
+}
+function confirmServiceAdd(id){
+ const button=$$('#page-aircond-service .service-rate').find(button=>button.dataset.add===id);if(!button)return;
+ clearTimeout(serviceFeedbackTimers.get(button));button.classList.add('is-confirmed');
+ serviceFeedbackTimers.set(button,setTimeout(()=>{button.classList.remove('is-confirmed');serviceFeedbackTimers.delete(button);},1200));
+ keepServiceControlVisible(button);
 }
 function quoteSnapshot(){const ordered=[...selection.filter(item=>find(item.id).sector!=='extra'),...selection.filter(item=>find(item.id).sector==='extra')];return {reference:quoteReference,date:new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}),customer:{...customer},calculation:calculateSelection(ordered,find)};}
 function enquiryText(){return quoteText(quoteSnapshot());}
@@ -280,6 +313,7 @@ document.addEventListener('input',event=>{
  if(el.dataset.customUnit){const item=selection.find(x=>x.id===el.dataset.customUnit);if(item?.custom&&CUSTOM_UNITS.includes(el.value)){item.custom.unit=el.value;save();}}
 });
 document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&['cctv','aircond'].includes(currentPage)&&!$('dialog[open]')){event.preventDefault();$('#search').focus();}});
+document.addEventListener('focusin',event=>{if(event.target.matches('.service-rate'))keepServiceControlVisible(event.target);});
 for(const dialog of $$('dialog')){dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});}
 $('#filter-drawer').addEventListener('close',finishFilters);
 window.addEventListener('hashchange',()=>{navigate();window.scrollTo({top:0,behavior:'instant'});});

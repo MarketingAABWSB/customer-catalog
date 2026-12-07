@@ -22,10 +22,28 @@
 .service-price-table tbody:last-child tr:last-child>*{border-bottom:0}
 .service-price-table tbody:last-child tr:last-child>th{border-bottom-left-radius:11px}
 .service-price-table tbody:last-child tr:last-child>td:last-child{border-bottom-right-radius:11px}
-.service-rate{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:52px;padding:10px 0;border:0;border-radius:6px;background:transparent;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;scroll-margin-block-start:6rem}
-.service-rate .icon{flex-shrink:0;width:16px;height:16px;color:var(--green)}
-.service-rate:hover{color:var(--green)}
+.service-rate{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;border-radius:6px;background:transparent;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;scroll-margin-block:6rem 10rem}
+.service-price{min-width:4em}
+.service-add-control{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:112px;min-height:44px;padding:8px 10px;border:1px solid var(--green);border-radius:8px;background:var(--light);color:var(--green);font-size:14px;font-weight:600;transition:background-color .15s,color .15s,transform .12s,box-shadow .15s}
+.service-add-control .icon{flex-shrink:0;width:16px;height:16px;color:inherit}
+.service-add-plus{display:inline-flex}
+.service-add-check,.service-add-done{display:none}
+.service-rate:hover .service-add-control,.service-rate:focus-visible .service-add-control,.service-rate.is-confirmed .service-add-control{background:var(--green);color:#fff;box-shadow:0 2px 5px #203b3426}
+.service-rate:active .service-add-control{transform:scale(.95)}
+.service-rate.is-confirmed .service-add-plus,.service-rate.is-confirmed .service-add-default{display:none}
+.service-rate.is-confirmed .service-add-check{display:inline-flex}
+.service-rate.is-confirmed .service-add-done{display:inline}
+.service-quantity-badge{position:absolute;right:-7px;top:-7px;display:flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;border:2px solid #fff;border-radius:12px;background:var(--green);color:#fff;font-size:12px;line-height:1;font-weight:700}
 .service-rate:focus-visible{outline-offset:-3px}
+.aircond-service-page.has-service-selection{padding-bottom:155px}
+.service-quote-bar{position:fixed;z-index:40;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(620px,calc(100% - 32px));padding:14px 16px;border:1px solid var(--green);border-radius:12px;background:var(--ink);color:#fff;box-shadow:0 6px 24px #203b3433;font-size:14px;line-height:1.5}
+.service-quote-bar .button{flex-shrink:0;min-height:44px;font-size:14px}
+.has-service-quote .compare-tray{display:none}
+.has-service-quote #toast{bottom:110px}
+@media(max-width:1000px){
+ .service-add-label{display:none}
+ .service-add-control{min-width:44px;padding:10px}
+}
 @media(max-width:900px){
  .aircond-service-page .pageheading{flex-direction:column;align-items:flex-start;gap:16px}
  .aircond-service-page .pageheading-actions{justify-content:flex-start}
@@ -47,10 +65,18 @@
  .service-price-table thead th:first-child{text-align:left}
  .service-price-table thead th span{display:block}
  .service-price-table .service-group th{padding:12px 8px;font-size:17px}
- .service-rate{justify-content:center;gap:5px;font-size:16px}
- .service-rate .icon{width:14px;height:14px}
+ .service-rate{flex-direction:column;justify-content:center;gap:8px;min-height:84px;padding:4px 0;font-size:16px}
+ .service-price{min-width:0}
+ .aircond-service-page.has-service-selection{padding-bottom:180px}
+ .service-quote-bar{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:10px;padding:12px;text-align:center}
+ .service-quote-bar .button{width:100%}
+ .has-service-quote #toast{bottom:140px}
 }
-@media(max-width:480px){
- /* Keep all three prices visible at reading size, with a clear add control below. */
- .service-rate{flex-direction:column;gap:3px;min-height:64px;padding:10px 0}
+@media(max-width:360px){
+ .aircond-service-page .pageheading-actions .button .icon{display:none}
+ .aircond-service-page .pageheading-actions .button{padding-inline:4px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){
+ .service-add-control{transition:none}
+ .service-rate:active .service-add-control{transform:none}
 }
