@@ -49,8 +49,15 @@ function loadDraft(id){
  applyQuote(target);save();renderEnquiry();toast('Draf dibuka.');
 }
 function deleteDraft(id){
+ const draft=drafts.find(q=>q.id===id);if(!draft)return;
+ if(!window.confirm(`Padam draf "${draft.reference}"?\nDraf yang dipadam tidak boleh dipulihkan.`))return;
  const next=drafts.filter(q=>q.id!==id);
  try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;renderEnquiry();toast('Draf dipadam.');}catch{toast('Draf tidak dapat dipadam.');}
+}
+function removeQuoteItem(id){
+ const item=selection.find(item=>item.id===id);if(!item)return;
+ if(!window.confirm(`Buang "${find(id).model}" daripada sebut harga?`))return;
+ selection=selection.filter(item=>item.id!==id);save();renderEnquiry();
 }
 function addCustom(){const id='custom-'+newId();selection.push({id,custom:{name:'Item tambahan',unit:'unit'},quantity:1,sellingRate:null});save();renderEnquiry();$('[data-custom-name="'+id+'"]').focus();}
 function updateCounts(){const n=selection.length;$$('#nav-count,#heading-count,#extras-quote-count').forEach(el=>el.textContent=n);$('#extras-quote-count')?.closest('a').setAttribute('aria-label',`Buka sebut harga, ${n} item`);updateServiceQuote();updateWiringSelection();}
@@ -336,7 +343,7 @@ document.addEventListener('click',event=>{
  if(btn.dataset.quick){quick=btn.dataset.quick;page=1;renderFilterGroups();renderCatalog();return;}
  if(btn.dataset.filterMp){const value=btn.dataset.filterMp,values=filters.mp||[];filters.mp=values.includes(value)?values.filter(v=>v!==value):[...values,value];page=1;renderFilterGroups();renderCatalog();return;}
  if(btn.dataset.pager){page=Number(btn.dataset.pager);renderCatalog();$('#products').scrollIntoView({block:'start'});return;}
- if(btn.dataset.remove){selection=selection.filter(x=>x.id!==btn.dataset.remove);save();renderEnquiry();return;}
+ if(btn.dataset.remove){removeQuoteItem(btn.dataset.remove);return;}
  if(btn.dataset.loadDraft){loadDraft(btn.dataset.loadDraft);return;}
  if(btn.dataset.deleteDraft){deleteDraft(btn.dataset.deleteDraft);return;}
  if(btn.dataset.clear){const k=btn.dataset.clear;if(k==='search'){query='';$('#search').value='';}else if(k==='quick')quick='All models';else if(k==='min')$('#min-price').value='';else if(k==='max')$('#max-price').value='';else filters[k]=(filters[k]||[]).filter(v=>v!==btn.dataset.value);page=1;renderFilterGroups();renderCatalog();return;}
