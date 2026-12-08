@@ -19,6 +19,7 @@ let selection=[],customer=initialQuote.customer,quoteReference=initialQuote.refe
 const storageKey='awc-customer-selling-quote-v2';
 const draftsKey='awc-customer-drafts-v1';
 let toastTimer;
+let pendingQuoteDeletion=null;
 const serviceFeedbackTimers=new WeakMap();
 const wiringState=newWiringState(),wiringOpenRows=new Set();
 const find=id=>products.find(p=>p.id===id)||customProduct(selection.find(item=>item.id===id));
@@ -48,16 +49,39 @@ function loadDraft(id){
  if(draftId!==id&&hasQuote()&&!saveDraft(false))return;
  applyQuote(target);save();renderEnquiry();toast('Draf dibuka.');
 }
+function requestQuoteDeletion({draft=false,name,commit,focusAfter}){
+ const dialog=$('#quote-delete-dialog');if(dialog.open)return;
+ $('#quote-delete-title').textContent=draft?'Padam draf ini?':'Buang item ini?';
+ $('#quote-delete-description').textContent=draft?'Draf ini akan dipadam daripada simpanan pelayar dan tidak boleh dipulihkan.':'Item ini akan dibuang daripada sebut harga semasa. Jumlah akan dikemas kini.';
+ $('#quote-delete-kind').textContent=draft?'Draf tersimpan':'Item sebut harga';
+ $('#quote-delete-name').textContent=name;
+ $('.quote-delete-confirm').textContent=draft?'Padam draf':'Buang item';
+ pendingQuoteDeletion={commit,focusAfter,trigger:document.activeElement};
+ dialog.showModal();$('#quote-delete-cancel').focus({preventScroll:true});
+}
+function finishQuoteDeletion(confirmed=false){
+ const pending=pendingQuoteDeletion;pendingQuoteDeletion=null;
+ $('#quote-delete-dialog').close();if(!pending)return;
+ if(confirmed){pending.commit();pending.focusAfter()?.focus();}
+ else if(pending.trigger?.isConnected&&pending.trigger.getClientRects().length)pending.trigger.focus({preventScroll:true});
+}
+function quoteDeletionFocus(selector,index){const buttons=$$(selector);return buttons[Math.min(index,buttons.length-1)]||$('#page-enquiry [data-action="save-draft"]');}
 function deleteDraft(id){
  const draft=drafts.find(q=>q.id===id);if(!draft)return;
- if(!window.confirm(`Padam draf "${draft.reference}"?\nDraf yang dipadam tidak boleh dipulihkan.`))return;
- const next=drafts.filter(q=>q.id!==id);
- try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;renderEnquiry();toast('Draf dipadam.');}catch{toast('Draf tidak dapat dipadam.');}
+ const index=$$('[data-delete-draft]').findIndex(button=>button.dataset.deleteDraft===id);
+ requestQuoteDeletion({draft:true,name:draft.reference,focusAfter:()=>quoteDeletionFocus('[data-delete-draft]',index),commit:()=>{
+  if(!drafts.some(q=>q.id===id))return;
+  const next=drafts.filter(q=>q.id!==id);
+  try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;renderEnquiry();toast('Draf dipadam.');}catch{toast('Draf tidak dapat dipadam.');}
+ }});
 }
 function removeQuoteItem(id){
  const item=selection.find(item=>item.id===id);if(!item)return;
- if(!window.confirm(`Buang "${find(id).model}" daripada sebut harga?`))return;
- selection=selection.filter(item=>item.id!==id);save();renderEnquiry();
+ const index=$$('[data-remove]').findIndex(button=>button.dataset.remove===id);
+ requestQuoteDeletion({name:find(id).model,focusAfter:()=>quoteDeletionFocus('[data-remove]',index),commit:()=>{
+  if(!selection.some(item=>item.id===id))return;
+  selection=selection.filter(item=>item.id!==id);save();renderEnquiry();
+ }});
 }
 function addCustom(){const id='custom-'+newId();selection.push({id,custom:{name:'Item tambahan',unit:'unit'},quantity:1,sellingRate:null});save();renderEnquiry();$('[data-custom-name="'+id+'"]').focus();}
 function updateCounts(){const n=selection.length;$$('#nav-count,#heading-count,#extras-quote-count').forEach(el=>el.textContent=n);$('#extras-quote-count')?.closest('a').setAttribute('aria-label',`Buka sebut harga, ${n} item`);updateServiceQuote();updateWiringSelection();}
@@ -328,7 +352,8 @@ document.addEventListener('click',event=>{
  if(btn.dataset.add){add(btn.dataset.add);return;}
  if(btn.dataset.detail){openDetails(btn.dataset.detail);return;}
  if(btn.dataset.compare){toggleCompare(btn.dataset.compare);return;}
- if(btn.dataset.close){$('#'+btn.dataset.close)?.close();return;}
+ if(btn.dataset.close){if(btn.dataset.close==='quote-delete-dialog')finishQuoteDeletion();else $('#'+btn.dataset.close)?.close();return;}
+ if(btn.dataset.action==='confirm-quote-deletion'){finishQuoteDeletion(true);return;}
  if(btn.dataset.wiringCategory){setWiringCategory(btn.dataset.wiringCategory);return;}
  if(btn.dataset.wiringPage){wiringState.page=Number(btn.dataset.wiringPage);renderWiringResults(true);return;}
  if(btn.dataset.wiringAction){
@@ -389,9 +414,17 @@ document.addEventListener('input',event=>{
 });
 document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable&&['cctv','aircond','wiring'].includes(currentPage)&&!$('dialog[open]')){event.preventDefault();$(currentPage==='wiring'?'#wiring-search':'#search').focus();}});
 document.addEventListener('focusin',event=>{if(event.target.matches('.service-rate')||(currentPage==='wiring'&&event.target.closest('#page-wiring')))keepServiceControlVisible(event.target);});
-for(const dialog of $$('dialog')){dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});}
+for(const dialog of $$('dialog')){dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){if(dialog.id==='quote-delete-dialog')finishQuoteDeletion();else dialog.close();}}});}
+$('#quote-delete-dialog').addEventListener('cancel',event=>{event.preventDefault();finishQuoteDeletion();});
+$('#quote-delete-dialog').addEventListener('close',()=>{if(!$('#quote-delete-dialog').open)pendingQuoteDeletion=null;});
+$('#quote-delete-dialog').addEventListener('keydown',event=>{
+ if(event.key!=='Tab')return;
+ const buttons=[...event.currentTarget.querySelectorAll('button:not(:disabled)')],first=buttons[0],last=buttons.at(-1);
+ if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+ else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+});
 $('#filter-drawer').addEventListener('close',finishFilters);
-window.addEventListener('hashchange',()=>{navigate();window.scrollTo({top:0,behavior:'instant'});});
+window.addEventListener('hashchange',()=>{if($('#quote-delete-dialog').open)finishQuoteDeletion();navigate();window.scrollTo({top:0,behavior:'instant'});});
 window.addEventListener('resize',()=>{if(['cctv','aircond'].includes(currentPage))syncFilterPosition();});
 document.addEventListener('error',event=>{const img=event.target;if(img.tagName==='IMG'&&img.closest('.product-visual,.detail-image')){const placeholder=document.createElement('div');placeholder.className='placeholder-product';placeholder.textContent='Gambar belum dapat dimuatkan';img.replaceWith(placeholder);}},true);
 try{

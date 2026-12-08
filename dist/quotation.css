@@ -50,6 +50,25 @@
 .draft-item small{font-size:13px;color:var(--secondary);line-height:1.6;margin-top:7px}
 .draft-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .draft-actions .button,.draft-actions .textbutton{font-size:14px}
+.quote-delete-dialog{width:440px;max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);padding:28px;border-radius:18px;background:#fff;box-shadow:0 24px 80px #173b3233;overflow-y:auto}
+.quote-delete-dialog::backdrop{background:#142e2866;backdrop-filter:blur(4px)}
+.quote-delete-dialog .quote-delete-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:transparent;color:var(--secondary);border-radius:8px}
+.quote-delete-dialog .quote-delete-close:hover{background:var(--light)}
+.quote-delete-dialog .quote-delete-close .icon{width:20px;height:20px}
+.quote-delete-icon{display:grid;place-items:center;width:50px;height:50px;margin-bottom:20px;background:#fbeeea;border:1px solid #f3dcd5;border-radius:14px;color:#9e3d32}
+.quote-delete-icon .icon{width:24px;height:24px}
+.quote-delete-dialog h2{padding-right:10px;font-family:Manrope,Arial,sans-serif;font-size:23px;line-height:1.35;letter-spacing:-.6px;color:var(--ink)}
+.quote-delete-dialog>p{margin-top:10px;font-size:15px;line-height:1.65;color:var(--secondary)}
+.quote-delete-target{margin-top:20px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow-wrap:anywhere}
+.quote-delete-target>span{display:block;margin-bottom:4px;font-size:12px;color:var(--secondary)}
+.quote-delete-target>strong{display:block;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink);white-space:pre-wrap}
+.quote-delete-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.quote-delete-actions .button{min-height:46px;min-width:100px;font-size:14px;font-weight:600}
+.quote-delete-actions .button:hover{transform:none}
+.quote-delete-confirm{background:#a13c32;color:#fff;border-color:#a13c32}
+.quote-delete-confirm:hover{background:#843027;border-color:#843027}
+.quote-delete-dialog button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media(max-width:480px){.quote-delete-dialog{padding:24px;max-width:calc(100% - 24px)}.quote-delete-dialog h2{font-size:21px}.quote-delete-actions .button{flex:1;min-width:0}}
 @media(max-width:1200px){.customer-quote-layout{grid-template-columns:minmax(0,1fr) 290px;gap:20px}.customer-quote-main .selling-line{grid-template-columns:minmax(100px,1fr) 65px 90px 95px 28px;column-gap:9px}.customer-quote-summary{padding:20px}.customer-quote-summary .selling-summary>.quote-grand-total>strong{font-size:27px}}
 @media(max-width:1050px){.customer-quote-layout{grid-template-columns:1fr}.customer-quote-summary{position:static}.customer-quote-main .selling-line{grid-template-columns:minmax(120px,1fr) 80px 110px 110px 34px;column-gap:12px}}
 @media(max-width:800px){.customer-quote-fields{grid-template-columns:1fr}.customer-quote-main .request-card{padding:18px}.quote-panel-heading{align-items:flex-start;gap:10px}.quote-panel-heading .textbutton{max-width:120px;text-align:right;flex-shrink:1;line-height:1.5}.customer-quote-main .selling-line{grid-template-columns:repeat(3,minmax(0,1fr)) 28px;gap:8px}.customer-quote-main .selling-name{grid-column:1/4;grid-row:1;min-height:0}.customer-quote-main .selling-line .remove{grid-column:4;grid-row:1;align-self:center}.customer-quote-main .selling-qty{grid-column:1;grid-row:2}.customer-quote-main .selling-rate{grid-column:2;grid-row:2}.customer-quote-main .selling-line-total{grid-column:3/5;grid-row:2}.customer-quote-main .selling-field-label{font-size:12px}.customer-quote-main .selling-currency{display:none}.customer-quote-main .selling-inclusion{grid-column:1/-1;grid-row:3}.draft-item{align-items:flex-start;flex-direction:column}.draft-actions{width:100%;justify-content:flex-end}.customer-quote-summary .selling-summary>.quote-grand-total{display:flex;align-items:center}.customer-quote-summary .selling-summary>.quote-grand-total>strong{font-size:25px;text-align:right;margin:0}}

@@ -60,6 +60,14 @@
   <dialog id="filter-drawer" class="filter-drawer" aria-labelledby="filter-heading"></dialog>
   <dialog id="product-dialog" class="product-dialog" aria-label="Maklumat produk"><div id="product-detail"></div></dialog>
   <dialog id="compare-dialog" class="compare-dialog" aria-label="Perbandingan produk"><div id="compare-content"></div></dialog>
+  <dialog id="quote-delete-dialog" class="quote-delete-dialog" aria-labelledby="quote-delete-title" aria-describedby="quote-delete-description quote-delete-target">
+    <button type="button" class="close-btn quote-delete-close" data-close="quote-delete-dialog" aria-label="Tutup pengesahan"><span data-icon="x"></span></button>
+    <div class="quote-delete-icon" aria-hidden="true"><span data-icon="trash"></span></div>
+    <h2 id="quote-delete-title"></h2>
+    <p id="quote-delete-description"></p>
+    <div id="quote-delete-target" class="quote-delete-target"><span id="quote-delete-kind"></span><strong id="quote-delete-name"></strong></div>
+    <div class="quote-delete-actions"><button type="button" class="button outline" id="quote-delete-cancel" data-close="quote-delete-dialog" autofocus>Batal</button><button type="button" class="button quote-delete-confirm" data-action="confirm-quote-deletion"></button></div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>
