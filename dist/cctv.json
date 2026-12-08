@@ -420,9 +420,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 75,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://materialfile.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/DH-HAC-B1A21P-U_S0_datasheet_20240520.pdf",
@@ -478,9 +478,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 118.75,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://materialfile.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/DH-HAC-B1A51P-U_S2_datasheet_20240530.pdf",
@@ -537,9 +537,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 225,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://material.dahuasecurity.com/uploads/soft/20230609/DH-IPC-HFW1230S1-S4-datasheet_20220511.pdf",
@@ -655,9 +655,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 456.25,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://materialfile.dahuasecurity.com/uploads/cpq/DH-IPC-HFW2531S-S-S2_datasheet_20201204.pdf",
@@ -714,9 +714,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 687.5,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://materialfile.dahuasecurity.com/uploads/cpq/DH-IPC-HFW2831S-S-S2-datasheet-20201204.pdf",
@@ -774,9 +774,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 288.75,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://assets.hikvision.com/prd/normal/all/doc/sm000042453/DS-2CD1023G2-LIUF_Datasheet_20260914.pdf",
@@ -834,9 +834,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 411.25,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://assets.hikvision.com/prd/normal/all/doc/sm000042445/DS-2CD1043G2-LIUF_Datasheet_20260409.pdf",
@@ -894,9 +894,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 546.25,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://assets.hikvision.com/prd/normal/all/doc/sm000047172/DS-2CD1083G2-LIUF_Datasheet_20260409.pdf",
@@ -953,9 +953,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 400,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://assets.hikvision.com/prd/normal/all/doc/m000000036/DS-2CD1153G0-I_Datasheet_20260525.pdf",
@@ -1071,9 +1071,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 86.25,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://assets.hikvision.com/prd/public/all/doc/m000019924/DS-2CE16D0T-EXIF.pdf",
@@ -1129,9 +1129,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": null,
+        "amount": 158.63,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-08",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "datasheetUrl": "https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000132/S000000146/S000000147/OFR000203/M000001781/Data_Sheet/Datasheet-of-DS-2CE16H0T-ITF_20171122.pdf",

@@ -29,7 +29,7 @@ for(const p of [...cctv,...aircond]){
 }
 assert.equal(aircond.filter(p=>p.price.amount===null).length,4);
 assert.equal(images,cctv.length+aircond.length,'All catalog products must have a sourced image');
-assert.equal(cctv.filter(p=>p.price.amount===null).length,11);
+assert.equal(cctv.filter(p=>p.price.amount===null).length,0);
 assert(cctv.every(p=>p.price.label==='Jual/unit'&&!p.price.url&&!p.price.sourceName));
 assert.equal(cctv.find(p=>p.id==='tapo-c220').price.amount,173.75);
 assert.equal(EXTRAS.length,14);
