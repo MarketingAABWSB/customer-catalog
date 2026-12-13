@@ -60,7 +60,7 @@ for(const product of [...WIRING_PRODUCTS,...LEGACY_WIRING]){
 }
 const html=readFileSync(path.join(root,'index.html'),'utf8');
 for(const [,file]of html.matchAll(/(?:href|src)="([^"]+)"/g))if(!file.startsWith('#')&&!/^[a-z]+:/i.test(file))assert(existsSync(path.join(root,file)),file+' missing');
-for(const file of ['app.js','icons.mjs','aircond-services.mjs','cctv-accessories.mjs','wiring-services.mjs','wiring-browser.mjs','wiring-ui.mjs','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
+for(const file of ['app.js','icons.mjs','aircond-services.mjs','cctv-accessories.mjs','cctv-components-ui.mjs','wiring-services.mjs','wiring-browser.mjs','wiring-ui.mjs','customer-quote.mjs','customer-quote-ui.mjs','customer-drafts.mjs','customer-pdf.mjs'])execFileSync(process.execPath,['--check',path.join(root,file)]);
 for(const file of ['vendor/pdfmake-0.2.23.min.js','vendor/pdfmake-0.2.23-fonts.js','vendor/pdfmake-LICENSE.txt','vendor/Roboto-LICENSE.txt'])assert(existsSync(path.join(root,file)),file+' missing');
 const walk=dir=>readdirSync(dir).flatMap(name=>{const p=path.join(dir,name);return statSync(p).isDirectory()?walk(p):[p];});
 const files=walk(root);assert(!files.some(f=>/catalog-base\.json|catalog\.json|\.(docx|xlsx|csv)$|[\\/]downloads[\\/]|quote-exports|core\.mjs|customer-ui\.mjs/.test(f)),'Internal files copied into customer build');

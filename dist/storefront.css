@@ -22,6 +22,16 @@
 .service-card h2,.service-card h3{font-family:Manrope,sans-serif;font-size:18px;line-height:1.4}
 .extras-section{margin-bottom:32px}
 .extras-section>h2{font-size:22px;line-height:1.4;margin:0 0 18px}
+.component-picker.service-card{display:grid;grid-template-rows:auto auto 1fr auto auto auto}
+.component-variation{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
+.component-picker select{width:100%;min-width:0;min-height:44px;padding:10px 38px 10px 12px;border:1px solid #b5c5b9;border-radius:7px;color:var(--ink);background-color:var(--paper);font-size:16px;line-height:1.4;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23203b34' stroke-width='1.7'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.component-picker select:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.service-card .component-price{font-size:18px;font-variant-numeric:tabular-nums}
+.component-picker-compact{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);margin-bottom:14px}
+.component-picker-compact>label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.component-picker-controls{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:start}
+.component-picker-controls .component-add{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.component-picker-compact .component-price{font-size:14px;font-weight:600;line-height:1.5;margin-top:8px}
 .service-card p{font-size:15px;line-height:1.65}
 .service-card .service-icon{color:var(--green)}
 .service-icon svg{width:25px;height:25px}

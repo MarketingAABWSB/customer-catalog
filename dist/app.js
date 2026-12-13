@@ -6,7 +6,8 @@ import {SERVICE_GROUPS,SERVICE_TYPES,AIRCOND_SERVICES,serviceId} from './aircond
 import {WIRING_PRODUCTS,LEGACY_WIRING} from './wiring-services.mjs';
 import {wiringMarkup,wiringResultsMarkup,wiringPaginationMarkup,WIRING_CATEGORY_LABELS,WIRING_SELECT_LABELS} from './wiring-ui.mjs';
 import {WIRING_ROWS,newWiringState,getWiringView,wiringSelectionText} from './wiring-browser.mjs';
-import {CCTV_ACCESSORIES} from './cctv-accessories.mjs';
+import {CCTV_ACCESSORIES,CCTV_ACCESSORY_GROUPS} from './cctv-accessories.mjs';
+import {componentChoices,componentPickerMarkup,updateComponentPicker} from './cctv-components-ui.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>v==null?'Harga ikut sebut harga':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
@@ -23,6 +24,7 @@ let toastTimer;
 let pendingQuoteDeletion=null;
 const serviceFeedbackTimers=new WeakMap();
 const wiringState=newWiringState(),wiringOpenRows=new Set();
+const componentVariants=componentChoices();
 const find=id=>products.find(p=>p.id===id)||customProduct(selection.find(item=>item.id===id));
 const wiring=[...WIRING_PRODUCTS,...LEGACY_WIRING];
 const cctvSpecLabels={resolution:'Resolusi',connectivity:'Sambungan',power:'Bekalan kuasa',storage:'Storan',nightVision:'Penglihatan malam',audio:'Audio',ai:'Pengesanan',coverage:'Liputan',lens:'Lensa',frameRate:'Kadar bingkai',protocols:'Protokol',weather:'Kegunaan & cuaca'};
@@ -94,7 +96,10 @@ function add(id){
   confirmAddedButton(id);
   toast(`Ditambah ke sebut harga. Kuantiti servis ini: ${selection.find(item=>item.id===id).quantity} unit.`);
  }else{if(currentPage==='wiring'&&find(id).sector==='wiring')confirmAddedButton(id);toast('Ditambah ke sebut harga.');}
- if(currentPage==='enquiry')renderEnquiry();
+ if(currentPage==='enquiry'){
+  const keepComponentFocus=document.activeElement?.matches('#page-enquiry .component-add');
+  renderEnquiry();if(keepComponentFocus)$('#page-enquiry .component-add').focus({preventScroll:true});
+ }
 }
 function sectionProducts(){return products.filter(p=>p.sector===sector);}
 function filterValue(p,key,value){return ['location','connection','tags','features'].includes(key)?(p.tags||[]).includes(value):String(p[key])===String(value);}
@@ -280,7 +285,7 @@ function confirmAddedButton(id){
 }
 function quoteSnapshot(){const ordered=[...selection.filter(item=>find(item.id).sector!=='extra'),...selection.filter(item=>find(item.id).sector==='extra')];return {reference:quoteReference,date:new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}),customer:{...customer},calculation:calculateSelection(ordered,find)};}
 function enquiryText(){return quoteText(quoteSnapshot());}
-function renderEnquiry(){$('#page-enquiry').innerHTML=quoteMarkup(quoteSnapshot(),selection,find,{sector,drafts,extras:EXTRAS});}
+function renderEnquiry(){$('#page-enquiry').innerHTML=quoteMarkup(quoteSnapshot(),selection,find,{sector,drafts,extras:EXTRAS,componentChoices:componentVariants});}
 function updatePreview(){
  const snapshot=quoteSnapshot();
  if($('#enquiry-output'))$('#enquiry-output').value=quoteText(snapshot);
@@ -308,9 +313,9 @@ async function downloadPdf(kind,button){
  finally{button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=markup;}
 }
 function renderExtras(){
- const cards=items=>items.map(p=>`<article class="service-card" data-extra-id="${p.id}"><span class="service-icon">${p.wholeUnits?icon(p.groupId==='power'?'bolt':'storage'):svg('wiring')}</span><h3>${esc(p.model)}</h3>${p.groupId==='recorders'?`<p>${esc(p.summary)}</p>`:''}<p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}" aria-label="Tambah ${esc(p.model)} ke sebut harga">Tambah ke sebut harga</button></article>`).join('');
+ const cards=items=>items.map(p=>`<article class="service-card" data-extra-id="${p.id}"><span class="service-icon">${svg('wiring')}</span><h3>${esc(p.model)}</h3><p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}" aria-label="Tambah ${esc(p.model)} ke sebut harga">Tambah ke sebut harga</button></article>`).join('');
  $('#page-extras').innerHTML=`<div class="pageheading"><div><h1>Caj tambahan</h1></div><div class="pageheading-actions"><a class="button dark" href="#enquiry" aria-label="Buka sebut harga" title="Buka sebut harga">${icon('file')}<span class="quote-action-label">Buka sebut harga</span><span id="extras-quote-count" class="count">0</span></a></div></div>
-  <section class="extras-section" aria-labelledby="extras-components-heading"><h2 id="extras-components-heading">Komponen CCTV</h2><div class="wiring-grid extras-grid">${cards(CCTV_ACCESSORIES)}</div></section>
+  <section class="extras-section" aria-labelledby="extras-components-heading"><h2 id="extras-components-heading">Komponen CCTV</h2><div class="wiring-grid extras-grid">${CCTV_ACCESSORY_GROUPS.map(group=>componentPickerMarkup(group.id,componentVariants)).join('')}</div></section>
   <section class="extras-section" aria-labelledby="extras-charges-heading"><h2 id="extras-charges-heading">Pemasangan &amp; caj lain</h2><div class="wiring-grid extras-grid">${cards(ADDITIONAL_CHARGES)}</div></section>`;
 }
 let filterScroll=null;
@@ -394,6 +399,12 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('change',event=>{
  const el=event.target;
+ if(el.dataset.componentVariant){
+  const product=CCTV_ACCESSORIES.find(product=>product.id===el.value&&(el.dataset.componentVariant==='all'||product.groupId===el.dataset.componentVariant));if(!product)return;
+  componentVariants[product.groupId]=product.id;componentVariants.lastId=product.id;
+  for(const picker of $$('[data-component-group]'))if(['all',product.groupId].includes(picker.dataset.componentGroup))updateComponentPicker(picker,product);
+  return;
+ }
  if(el.id==='wiring-cable'){wiringState.cableType=el.value;renderWiringResults();return;}
  if(el.id==='wiring-category'){setWiringCategory(el.value);return;}
  if(el.id==='wiring-selected'){wiringState.selectedOnly=el.checked;wiringState.page=1;renderWiringResults();return;}
