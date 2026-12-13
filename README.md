@@ -30,4 +30,6 @@ Quotations use Jual/unit selling prices, quantities, line totals and a total. Ai
 
 Customers can save, open and delete drafts, create a new quotation, and download quotation PDFs or text. Drafts and the current quotation are saved in the same browser using local storage. They are not synchronized between browsers or devices.
 
+Quotation references use `AWC-001`, `AWC-002` and so on, with a sequence retained in the same browser even after drafts are deleted. Refreshing or reopening a quotation keeps its reference. Earlier automatic references are converted while preserving quotation IDs and contents; staff-entered references stay editable and are retained. The numbering is not shared between devices or browsers.
+
 The PDF generator and font bundles are included in `dist/vendor/`, together with their license files. Supplier records, internal cost data, pricing history and private source documents are excluded.

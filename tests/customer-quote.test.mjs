@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {calculateSelection,EXTRAS} from '../dist/customer-quote.mjs';
-import {normalizeQuote,customProduct} from '../dist/customer-drafts.mjs';
+import {normalizeQuote,customProduct,newQuote,numberQuoteReferences} from '../dist/customer-drafts.mjs';
 import {AIRCOND_SERVICES,serviceId} from '../dist/aircond-services.mjs';
 import {WIRING_PRODUCTS,WIRING_GROUPS,WIRING_CABLE_OPTIONS,LEGACY_WIRING} from '../dist/wiring-services.mjs';
 import {quoteText,quoteSummary,quoteMarkup} from '../dist/customer-quote-ui.mjs';
@@ -40,6 +40,38 @@ test('draft restoration preserves selling snapshots and whitelists customer fiel
  assert.deepEqual(restored.customer,{name:'Customer',location:'Kota Bharu'});
  assert.deepEqual(restored.items,[{id:camera.id,quantity:2,sellingRate:173.75}]);
  assert.equal(calculateSelection(restored.items,lookup).subtotal,347.5);
+});
+
+test('quotation references start at AWC-001 and continue beyond three digits',()=>{
+ const first=numberQuoteReferences([newQuote()]);
+ assert.equal(first.quotes[0].reference,'AWC-001');assert.equal(first.sequence,1);
+ const second=numberQuoteReferences([...first.quotes,newQuote()],first.sequence);
+ assert.equal(second.quotes[1].reference,'AWC-002');
+ assert.equal(numberQuoteReferences([newQuote()],999).quotes[0].reference,'AWC-1000');
+ for(const invalid of ['invalid',-1,1.5,Infinity])assert.equal(numberQuoteReferences([newQuote()],invalid).quotes[0].reference,'AWC-001');
+});
+
+test('quotation reference migration shares draft IDs and scans existing numbers first',()=>{
+ const legacy={...newQuote(),reference:'AWC-MJ49Y800-ABC',customer:{name:'Ali',location:'Kota Bharu'},items:[{id:camera.id,quantity:2,sellingRate:173.75}]};
+ const existing={...newQuote(),reference:'AWC-027'};
+ const result=numberQuoteReferences([legacy,{...legacy},existing]);
+ assert.deepEqual(result.quotes.map(q=>q.reference),['AWC-028','AWC-028','AWC-027']);
+ assert.equal(result.sequence,28);assert.equal(result.quotes[0].id,legacy.id);
+ assert.deepEqual(result.quotes[0].items,legacy.items);assert.deepEqual(result.quotes[0].customer,legacy.customer);
+ assert.equal(legacy.reference,'AWC-MJ49Y800-ABC');
+ const restored=numberQuoteReferences(result.quotes,result.sequence);
+ assert.deepEqual(restored,result);
+ assert.equal(numberQuoteReferences([newQuote()],result.sequence).quotes[0].reference,'AWC-029');
+});
+
+test('staff reference edits survive migration and normalization never allocates numbers',()=>{
+ const custom={...newQuote(),reference:'AWC / 2026 / 001'};
+ const missing=normalizeQuote({id:'missing-reference',items:[]},lookup);
+ assert.equal(missing.reference,'');
+ const result=numberQuoteReferences([custom,{...custom,reference:'AWC-MJ49Y800-ABC'},missing]);
+ assert.deepEqual(result.quotes.map(q=>q.reference),['AWC / 2026 / 001','AWC / 2026 / 001','AWC-001']);
+ assert.equal(numberQuoteReferences([{...custom,reference:'AWC-105'},newQuote()],3).quotes[1].reference,'AWC-106');
+ assert.equal(numberQuoteReferences([{...custom,reference:'AWC-CUSTOMER-001'}]).quotes[0].reference,'AWC-CUSTOMER-001');
 });
 
 test('custom draft items preserve names, units and decimal selling quantities',()=>{

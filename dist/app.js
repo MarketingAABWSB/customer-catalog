@@ -1,6 +1,6 @@
 import {EXTRAS,ADDITIONAL_CHARGES,calculateSelection,saleRate,validQuantity,allowsDecimalQuantity} from './customer-quote.mjs';
 import {quoteMarkup,quoteText,quoteSummary} from './customer-quote-ui.mjs';
-import {newQuote,newId,customProduct,normalizeQuote,CUSTOM_UNITS} from './customer-drafts.mjs';
+import {newQuote,newId,customProduct,normalizeQuote,numberQuoteReferences,CUSTOM_UNITS} from './customer-drafts.mjs';
 import {icon} from './icons.mjs';
 import {SERVICE_GROUPS,SERVICE_TYPES,AIRCOND_SERVICES,serviceId} from './aircond-services.mjs';
 import {WIRING_PRODUCTS,LEGACY_WIRING} from './wiring-services.mjs';
@@ -20,6 +20,8 @@ const initialQuote=newQuote();
 let selection=[],customer=initialQuote.customer,quoteReference=initialQuote.reference,draftId=initialQuote.id,drafts=[];
 const storageKey='awc-customer-selling-quote-v2';
 const draftsKey='awc-customer-drafts-v1';
+const referenceSequenceKey='awc-customer-quote-sequence-v1';
+let referenceSequence=0;
 let toastTimer;
 let pendingQuoteDeletion=null;
 const serviceFeedbackTimers=new WeakMap();
@@ -30,11 +32,23 @@ const wiring=[...WIRING_PRODUCTS,...LEGACY_WIRING];
 const cctvSpecLabels={resolution:'Resolusi',connectivity:'Sambungan',power:'Bekalan kuasa',storage:'Storan',nightVision:'Penglihatan malam',audio:'Audio',ai:'Pengesanan',coverage:'Liputan',lens:'Lensa',frameRate:'Kadar bingkai',protocols:'Protokol',weather:'Kegunaan & cuaca'};
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3300);}
 function restore(){
+ let currentReadable=false,draftsReadable=false;
  try{
   const stored=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('awc-customer-enquiry-v1')||'null');
-  const current=normalizeQuote(stored,id=>products.find(p=>p.id===id));if(current)applyQuote(current);
+  const current=normalizeQuote(stored,id=>products.find(p=>p.id===id));if(current)applyQuote(current);currentReadable=stored===null||!!current;
  }catch{storageAvailable=false;}
- try{const stored=JSON.parse(localStorage.getItem(draftsKey)||'[]');if(Array.isArray(stored)){const seen=new Set();drafts=stored.map(q=>normalizeQuote(q,id=>products.find(p=>p.id===id))).filter(q=>q&&!seen.has(q.id)&&seen.add(q.id));}}catch{storageAvailable=false;}
+ try{const stored=JSON.parse(localStorage.getItem(draftsKey)||'[]');if(Array.isArray(stored)){const seen=new Set();drafts=stored.map(q=>normalizeQuote(q,id=>products.find(p=>p.id===id))).filter(q=>q&&!seen.has(q.id)&&seen.add(q.id));draftsReadable=true;}}catch{storageAvailable=false;}
+ const previousDrafts=drafts;
+ const numbered=numberReferences([...drafts].reverse().concat(currentReadable?[storedQuote()]:[]));
+ if(currentReadable)applyQuote(numbered.pop());drafts=numbered.reverse();
+ if(draftsReadable&&drafts.some((draft,index)=>draft.reference!==previousDrafts[index].reference))try{localStorage.setItem(draftsKey,JSON.stringify(drafts));}catch{storageAvailable=false;}
+ if(currentReadable)save();
+}
+function numberReferences(quotes){
+ try{const stored=Number(localStorage.getItem(referenceSequenceKey));if(Number.isSafeInteger(stored)&&stored>=0)referenceSequence=Math.max(referenceSequence,stored);}catch{storageAvailable=false;}
+ const numbered=numberQuoteReferences(quotes,referenceSequence);referenceSequence=numbered.sequence;
+ try{localStorage.setItem(referenceSequenceKey,String(referenceSequence));}catch{storageAvailable=false;}
+ return numbered.quotes;
 }
 function applyQuote(q){selection=structuredClone(q.items);customer={...q.customer};quoteReference=q.reference;draftId=q.id;}
 function storedQuote(){return {id:draftId,reference:quoteReference,customer:{...customer},items:selection.map(item=>({...structuredClone(item),sellingRate:saleRate(item,find(item.id))}))};}
@@ -46,7 +60,17 @@ function saveDraft(render=true){
  try{localStorage.setItem(draftsKey,JSON.stringify(next));drafts=next;save();if(render){renderEnquiry();toast('Draf disimpan.');}return true;}
  catch{storageAvailable=false;toast('Draf tidak dapat disimpan.');return false;}
 }
-function startQuote(){if(hasQuote()&&!saveDraft(false))return;applyQuote(newQuote());save();renderEnquiry();toast('Sebut harga baharu.');}
+function startQuote(){
+ if(hasQuote()&&!saveDraft(false))return;
+ const existing=hasQuote()||quoteReference.trim()?[storedQuote()]:[];
+ const numbered=numberReferences([...drafts].reverse().concat(existing,newQuote()));
+ const next=numbered.pop(),previous=existing.length?numbered.pop():null,numberedDrafts=numbered.reverse();
+ if(numberedDrafts.some((draft,index)=>draft.reference!==drafts[index].reference)){
+  try{localStorage.setItem(draftsKey,JSON.stringify(numberedDrafts));drafts=numberedDrafts;}
+  catch{storageAvailable=false;if(previous)applyQuote(previous);save();renderEnquiry();toast('Draf tidak dapat disimpan.');return;}
+ }
+ applyQuote(next);save();renderEnquiry();toast('Sebut harga baharu.');
+}
 function loadDraft(id){
  const target=drafts.find(q=>q.id===id);if(!target)return;
  if(draftId!==id&&hasQuote()&&!saveDraft(false))return;
