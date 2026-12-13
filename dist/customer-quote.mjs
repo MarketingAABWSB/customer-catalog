@@ -1,4 +1,5 @@
-export const EXTRAS=[
+import {CCTV_ACCESSORIES} from './cctv-accessories.mjs';
+export const ADDITIONAL_CHARGES=[
  ['extra-cable','Kabel Cat6 / RG59 tambahan','m',null,'Harga ikut sebut harga','Panjang kabel tambahan mengikut ukuran sebenar dan sistem kamera.'],
  ['extra-conduit','PVC / GI conduit','m',null,'Harga ikut sebut harga','Jenis dan panjang pelindung kabel mengikut laluan pemasangan.'],
  ['extra-junction','Junction box / connector','unit',null,'Harga ikut sebut harga','Aksesori serasi mengikut model kamera dan lokasi.'],
@@ -14,8 +15,9 @@ export const EXTRAS=[
  ['extra-transport','Transport / kerja tapak','kerja',null,'Harga ikut sebut harga','Caj perjalanan atau kerja tapak khas mengikut lokasi.'],
  ['extra-data','SIM, data & cloud','bulan',null,'Ikut pelan dipilih','Caj berulang. Kuantiti ialah bilangan bulan; nyatakan pelan dan tempoh langganan.']
 ].map(([id,model,unit,amount,rateLabel,summary])=>({id,model,unit,rateLabel,summary,scope:summary,sector:'extra',category:'Caj tambahan',brand:'AWC',price:{amount,label:'Jual/unit'}}));
+export const EXTRAS=[...ADDITIONAL_CHARGES,...CCTV_ACCESSORIES];
 export const roundMoney=value=>Math.round((value+Number.EPSILON)*100)/100;
-export const allowsDecimalQuantity=product=>product.sector==='extra'||(product.sector==='wiring'&&product.unit==='m');
+export const allowsDecimalQuantity=product=>(product.sector==='extra'&&!product.wholeUnits)||(product.sector==='wiring'&&product.unit==='m');
 export function validQuantity(value,product){const n=Number(value),decimal=allowsDecimalQuantity(product);return value!==''&&value!==null&&Number.isFinite(n)&&n>=(decimal ? 0.01 : 1)&&n<=(decimal?99999:99)&&(decimal?Math.abs(n*100-Math.round(n*100))<1e-7:Number.isInteger(n));}
 export function saleRate(item,product){
  if(Object.hasOwn(item,'sellingRate'))return item.sellingRate;

@@ -19,7 +19,9 @@
 .list .breakdown{max-width:450px}
 .wiring-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .service-card{padding:23px;background:white;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.service-card h2{font-family:Manrope,sans-serif;font-size:18px;line-height:1.4}
+.service-card h2,.service-card h3{font-family:Manrope,sans-serif;font-size:18px;line-height:1.4}
+.extras-section{margin-bottom:32px}
+.extras-section>h2{font-size:22px;line-height:1.4;margin:0 0 18px}
 .service-card p{font-size:15px;line-height:1.65}
 .service-card .service-icon{color:var(--green)}
 .service-icon svg{width:25px;height:25px}

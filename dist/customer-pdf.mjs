@@ -1,6 +1,5 @@
 import {SERVICE_GROUPS,SERVICE_TYPES} from './aircond-services.mjs';
 import {WIRING_GROUPS,TNB_GUIDANCE,wiringPriceLabel} from './wiring-services.mjs';
-import {CCTV_ACCESSORIES} from './cctv-accessories.mjs';
 const GREEN='#203B34',GRAY='#52675B',LIGHT='#F1F6F2';
 const currency=v=>v==null?'BELUM DIISI':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
 const text=v=>String(v??'').normalize('NFKC').replaceAll('★',' Star');
@@ -45,14 +44,7 @@ export function catalogDefinition(title,products,date,logo,photos){
   {text:text(p.summary),fontSize:8.5,color:GRAY},
   {stack:[{text:p.price.amount==null?'SEBUT HARGA':currency(p.price.amount),bold:true,alignment:'right'},...(p.sector==='aircond'?[{text:'Upah asas: '+currency(p.installationLabour),fontSize:8,alignment:'right',margin:[0,5,0,0]},{text:'Unit + upah: '+(p.baseTotal==null?'SEBUT HARGA':currency(p.baseTotal)),fontSize:8,alignment:'right',margin:[0,4,0,0]}]:[])]}
  ]);
- return {...base,info:{title:'AWC '+title,author:'Azam Work Construction'},content:[heading(title,date,logo),{text:`${products.length} pilihan | MYR / RM`,bold:true,margin:[0,0,0,8]},{table:{headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,widths:[70,115,'*',85],body:[[headerCell('GAMBAR'),headerCell('MODEL'),headerCell('SPESIFIKASI'),headerCell('JUAL/UNIT',true)],...rows]},layout},...(products.some(p=>p.sector==='cctv')?[
-  {text:'DVR, NVR & aksesori CCTV',pageBreak:'before',fontSize:18,bold:true,margin:[0,0,0,10]},
-  {text:'Harga seunit. Model, bilangan channel, HDD dan harga recorder perlu disahkan. Semak keserasian kad storan dan bekalan kuasa dengan peralatan.',fontSize:9.5,color:GRAY,margin:[0,0,0,14]},
-  {table:{headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,widths:[130,'*',95],body:[
-   [headerCell('ITEM'),headerCell('KETERANGAN'),headerCell('JUAL/UNIT',true)],
-   ...CCTV_ACCESSORIES.map(p=>[{text:p.model,bold:true},{text:text(p.summary),fontSize:9,color:GRAY},{text:p.price.amount===null?'Ikut sebut harga':currency(p.price.amount),bold:true,alignment:'right'}])
-  ]},layout}
- ]:[])]};
+ return {...base,info:{title:'AWC '+title,author:'Azam Work Construction'},content:[heading(title,date,logo),{text:`${products.length} pilihan | MYR / RM`,bold:true,margin:[0,0,0,8]},{table:{headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,widths:[70,115,'*',85],body:[[headerCell('GAMBAR'),headerCell('MODEL'),headerCell('SPESIFIKASI'),headerCell('JUAL/UNIT',true)],...rows]},layout}]};
 }
 function blob(definition){return new Promise((resolve,reject)=>{try{globalThis.pdfMake.createPdf(definition).getBlob(resolve);}catch(e){reject(e);}});}
 export function servicePricelistDefinition(date,logo){

@@ -17,7 +17,8 @@ export const CCTV_ACCESSORY_GROUPS=[
 ];
 
 export const CCTV_ACCESSORIES=CCTV_ACCESSORY_GROUPS.flatMap(group=>group.items.map(([id,model,amount,summary])=>({
- id,model,sector:'cctv-accessory',brand:'AWC',category:group.name,groupId:group.id,unit:'unit',
+ id,model,sector:'extra',brand:'AWC',category:group.name,groupId:group.id,unit:'unit',wholeUnits:true,
+ rateLabel:amount===null?'Harga ikut sebut harga':`RM${amount} / unit`,
  summary:summary||group.description,scope:summary||group.description,
  ...(amount===null?{quoteNote:'Model, bilangan channel, HDD dan harga recorder perlu disahkan.'}:{}),
  price:{amount,label:'Jual/unit'}

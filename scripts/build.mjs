@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const root=path.resolve('dist');
 const read=f=>JSON.parse(readFileSync(path.join(root,f),'utf8'));
 const cctv=read('cctv.json').products,aircond=read('aircond.json').products;
-const {EXTRAS}=await import('../dist/customer-quote.mjs');
+const {EXTRAS,ADDITIONAL_CHARGES}=await import('../dist/customer-quote.mjs');
 const {AIRCOND_SERVICES,SERVICE_GROUPS}=await import('../dist/aircond-services.mjs');
 const {WIRING_PRODUCTS,WIRING_GROUPS,LEGACY_WIRING}=await import('../dist/wiring-services.mjs');
 const {CCTV_ACCESSORIES}=await import('../dist/cctv-accessories.mjs');
@@ -36,12 +36,13 @@ assert.equal(cctv.find(p=>p.id==='tapo-c220').price.amount,175);
 assert.equal(CCTV_ACCESSORIES.length,9);
 for(const product of CCTV_ACCESSORIES){
  inspect(product);assert(!ids.has(product.id),'Duplicate accessory ID: '+product.id);ids.add(product.id);
- assert.equal(product.sector,'cctv-accessory');assert.equal(product.unit,'unit');assert(product.model&&product.scope);
+ assert.equal(product.sector,'extra');assert.equal(product.unit,'unit');assert.equal(product.wholeUnits,true);assert(product.model&&product.scope&&product.rateLabel);
  if(product.groupId==='recorders')assert.equal(product.price.amount,null,'Recorder prices must remain pending until supplied');
  else assert(Number.isFinite(product.price.amount)&&product.price.amount>0);
 }
-assert.equal(EXTRAS.length,14);
-assert.deepEqual(EXTRAS.filter(p=>p.price.amount!==null).map(p=>p.price.amount),[120,180,80]);
+assert.equal(EXTRAS.length,23);assert.equal(new Set(EXTRAS.map(p=>p.id)).size,23);
+assert.equal(ADDITIONAL_CHARGES.length,14);assert(CCTV_ACCESSORIES.every(p=>EXTRAS.includes(p)));
+assert.deepEqual(ADDITIONAL_CHARGES.filter(p=>p.price.amount!==null).map(p=>p.price.amount),[120,180,80]);
 EXTRAS.forEach(inspect);
 assert.equal(SERVICE_GROUPS.length,4);assert.equal(AIRCOND_SERVICES.length,45);
 assert.deepEqual(SERVICE_GROUPS.map(group=>group.rows.length),[5,3,3,4]);
@@ -64,4 +65,4 @@ for(const file of ['vendor/pdfmake-0.2.23.min.js','vendor/pdfmake-0.2.23-fonts.j
 const walk=dir=>readdirSync(dir).flatMap(name=>{const p=path.join(dir,name);return statSync(p).isDirectory()?walk(p):[p];});
 const files=walk(root);assert(!files.some(f=>/catalog-base\.json|catalog\.json|\.(docx|xlsx|csv)$|[\\/]downloads[\\/]|quote-exports|core\.mjs|customer-ui\.mjs/.test(f)),'Internal files copied into customer build');
 assert(!html.includes('Internal only')&&!html.includes('page-sources')&&!html.includes('page-quote'));
-console.log(`Validated customer build: ${cctv.length} CCTV selling prices, ${CCTV_ACCESSORIES.length} CCTV accessories, ${aircond.length} aircond HP options, ${images} image-backed records, 45 servicing options, ${WIRING_PRODUCTS.length} wiring options, 14 additional charges and PDF exports. No internal data files.`);
+console.log(`Validated customer build: ${cctv.length} CCTV selling prices, ${aircond.length} aircond HP options, ${images} image-backed records, 45 servicing options, ${WIRING_PRODUCTS.length} wiring options, ${EXTRAS.length} additional charges including ${CCTV_ACCESSORIES.length} CCTV components, and PDF exports. No internal data files.`);

@@ -5,7 +5,7 @@ import {calculateSelection,EXTRAS} from '../dist/customer-quote.mjs';
 import {normalizeQuote,customProduct} from '../dist/customer-drafts.mjs';
 import {AIRCOND_SERVICES,serviceId} from '../dist/aircond-services.mjs';
 import {WIRING_PRODUCTS,WIRING_GROUPS,WIRING_CABLE_OPTIONS,LEGACY_WIRING} from '../dist/wiring-services.mjs';
-import {quoteText} from '../dist/customer-quote-ui.mjs';
+import {quoteText,quoteSummary,quoteMarkup} from '../dist/customer-quote-ui.mjs';
 import {quotationDefinition,wiringPricelistDefinition,catalogDefinition} from '../dist/customer-pdf.mjs';
 import {CCTV_ACCESSORIES} from '../dist/cctv-accessories.mjs';
 import {WIRING_ROWS,newWiringState,getWiringView,wiringSelectionText} from '../dist/wiring-browser.mjs';
@@ -13,7 +13,7 @@ const cctv=JSON.parse(readFileSync(new URL('../dist/cctv.json',import.meta.url),
 const aircond=JSON.parse(readFileSync(new URL('../dist/aircond.json',import.meta.url),'utf8')).products;
 const camera=cctv.find(p=>p.id==='tapo-c220'),ac=aircond.find(p=>p.series==='MSGD 3 STAR'&&p.hp===1);
 const wiring={id:'wiring-pending',model:'Wiring',sector:'wiring',price:{amount:null},scope:'Semak tapak'};
-const lookup=id=>[...cctv,...aircond,...EXTRAS,...AIRCOND_SERVICES,...WIRING_PRODUCTS,...LEGACY_WIRING,...CCTV_ACCESSORIES,wiring].find(p=>p.id===id);
+const lookup=id=>[...cctv,...aircond,...EXTRAS,...AIRCOND_SERVICES,...WIRING_PRODUCTS,...LEGACY_WIRING,wiring].find(p=>p.id===id);
 test('CCTV selling amount and additional charge total with aircond labour included once',()=>{
  assert.equal(camera.price.amount,175);
  const result=calculateSelection([{id:camera.id,quantity:2},{id:'extra-plug',quantity:1},{id:ac.id,quantity:1}],lookup);
@@ -172,16 +172,24 @@ test('CCTV accessories restore in drafts, use whole units and leave recorder pri
  const confirmed=items.map(item=>({...item,sellingRate:lookup(item.id).price.amount??300}));
  const restored=normalizeQuote({items:confirmed},lookup);
  assert.equal(restored.items.length,10);assert.equal(calculateSelection(restored.items,lookup).subtotal,1910);
+ assert(restored.items.filter(item=>item.id!=='tapo-c220').every(item=>lookup(item.id).sector==='extra'));
+ const summary=quoteSummary(result);
+ assert.match(summary,/Produk & servis<\/span><strong>RM\s*175\.00/);
+ assert.match(summary,/Caj tambahan<\/span><strong>RM\s*1,135\.00/);
  const snapshot={calculation:result,customer:{name:'Test',location:'Test'},reference:'AWC-TEST',date:'13 Disember 2026'};
  for(const output of [quoteText(snapshot),JSON.stringify(quotationDefinition(snapshot,'logo'))]){
   for(const name of ['DVR','NVR','MicroSD 512GB','Power supply 12V 20A'])assert(output.includes(name));
  }
+ const markup=quoteMarkup(snapshot,items,lookup,{sector:'cctv',drafts:[],extras:EXTRAS});
+ assert.match(markup,/Produk & servis <span class="quote-item-count">1<\/span>/);
+ assert.match(markup,/Caj tambahan <span class="quote-item-count">9<\/span>/);
 });
 
-test('CCTV catalog PDF includes accessories and keeps aircond export separate',()=>{
+test('camera and aircond catalog PDFs contain their products while components stay in additional charges',()=>{
  const catalog=catalogDefinition('Katalog CCTV',cctv,'13 Disember 2026','logo',{});
  const table=catalog.content.at(-1).table;
- assert.equal(table.body.length,10);assert.match(JSON.stringify(table),/Ikut sebut harga/);
- assert(CCTV_ACCESSORIES.every(product=>JSON.stringify(table).includes(product.model)));
+ assert.equal(catalog.content.length,3);assert.equal(table.body.length,cctv.length+1);
+ assert(CCTV_ACCESSORIES.every(product=>!table.body.slice(1).some(row=>row[1].stack[0].text===product.model)));
+ assert.equal(EXTRAS.length,23);assert(CCTV_ACCESSORIES.every(product=>EXTRAS.includes(product)));
  assert.equal(catalogDefinition('Katalog Aircond',aircond,'13 Disember 2026','logo',{}).content.length,3);
 });

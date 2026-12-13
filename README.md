@@ -14,7 +14,7 @@ The website files are in `dist/`. They can be served by any static web server. T
 
 The catalog contains 74 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. All camera and air-conditioning options have locally stored images with official manufacturer source references. Air-conditioning images illustrate the manufacturer series; generic catalog names are not treated as verified model codes.
 
-CCTV > DVR, NVR & aksesori lists recorder options, four MicroSD capacities and three 12V power supplies. Accessories use the supplied selling prices and can be added to quotations and saved drafts. DVR/NVR models, channel counts, HDD and selling prices remain to be confirmed. The CCTV catalog PDF includes the complete accessories list. Tapo C410 is separate from the solar C410 KIT; C260 keeps its official 8MP/4K specification with the supplied RM290 selling price.
+Caj tambahan includes a Komponen CCTV group with DVR/NVR options, four MicroSD capacities and three 12V power supplies, followed by the existing installation and other charges. Components use the supplied selling prices and appear under Caj tambahan in quotations, with whole-unit quantities and stable IDs for saved drafts. DVR/NVR models, channel counts, HDD and selling prices remain to be confirmed. The old accessory route opens Caj tambahan; the CCTV catalogue and its PDF list cameras. Tapo C410 is separate from the solar C410 KIT; C260 keeps its official 8MP/4K specification with the supplied RM290 selling price.
 
 Wiring lists 59 services in seven groups, with 81 options across Biasa, SIRIM and Spesifikasi JKR cable choices. Search supports common Malay and English terms; category filters, sorting, 6/12/24-item pages and a selected-only view help customers find services without a continuous list. Service explanations and the TNB guide expand when needed. Keyboard focus stays in search/filter controls, paging returns to the results heading, and the skip link keeps the current route. A quotation/search shortcut appears after wiring items are selected.
 
@@ -26,7 +26,7 @@ Aircond > Servis & cucian lists 45 service prices across Wall Mounted, Ceiling E
 
 The catalog reuses the original AWC layout, typography and SVG icons. CCTV filters include brand counts, location, connection, type, resolution and features; quick tabs keep the original All models, Indoor, Outdoor, Solar, 4G, Dual lens and Doorbell order. Customer components use separate styles so the shared catalog appearance remains consistent.
 
-Quotations use Jual/unit selling prices, quantities, line totals and a total. Air-conditioning quotations include the unit and basic installation labour once. Missing prices remain incomplete. All 14 additional charge options and custom items can be added directly to a quotation.
+Quotations use Jual/unit selling prices, quantities, line totals and a total. Air-conditioning quotations include the unit and basic installation labour once. Missing prices remain incomplete. All 23 component/additional-charge options and custom items can be added directly to a quotation.
 
 Customers can save, open and delete drafts, create a new quotation, and download quotation PDFs or text. Drafts and the current quotation are saved in the same browser using local storage. They are not synchronized between browsers or devices.
 

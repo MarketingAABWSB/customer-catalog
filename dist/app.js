@@ -1,4 +1,4 @@
-import {EXTRAS,calculateSelection,saleRate,validQuantity,allowsDecimalQuantity} from './customer-quote.mjs';
+import {EXTRAS,ADDITIONAL_CHARGES,calculateSelection,saleRate,validQuantity,allowsDecimalQuantity} from './customer-quote.mjs';
 import {quoteMarkup,quoteText,quoteSummary} from './customer-quote-ui.mjs';
 import {newQuote,newId,customProduct,normalizeQuote,CUSTOM_UNITS} from './customer-drafts.mjs';
 import {icon} from './icons.mjs';
@@ -6,7 +6,7 @@ import {SERVICE_GROUPS,SERVICE_TYPES,AIRCOND_SERVICES,serviceId} from './aircond
 import {WIRING_PRODUCTS,LEGACY_WIRING} from './wiring-services.mjs';
 import {wiringMarkup,wiringResultsMarkup,wiringPaginationMarkup,WIRING_CATEGORY_LABELS,WIRING_SELECT_LABELS} from './wiring-ui.mjs';
 import {WIRING_ROWS,newWiringState,getWiringView,wiringSelectionText} from './wiring-browser.mjs';
-import {CCTV_ACCESSORIES,CCTV_ACCESSORY_GROUPS} from './cctv-accessories.mjs';
+import {CCTV_ACCESSORIES} from './cctv-accessories.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>v==null?'Harga ikut sebut harga':new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(v);
@@ -85,7 +85,7 @@ function removeQuoteItem(id){
  }});
 }
 function addCustom(){const id='custom-'+newId();selection.push({id,custom:{name:'Item tambahan',unit:'unit'},quantity:1,sellingRate:null});save();renderEnquiry();$('[data-custom-name="'+id+'"]').focus();}
-function updateCounts(){const n=selection.length;$$('#nav-count,#heading-count,#extras-quote-count,#accessories-quote-count').forEach(el=>el.textContent=n);$$('#extras-quote-count,#accessories-quote-count').forEach(el=>el.closest('a').setAttribute('aria-label',`Buka sebut harga, ${n} item`));updateServiceQuote();updateWiringSelection();updateAccessoriesSelection();}
+function updateCounts(){const n=selection.length;$$('#nav-count,#heading-count,#extras-quote-count').forEach(el=>el.textContent=n);$('#extras-quote-count')?.closest('a').setAttribute('aria-label',`Buka sebut harga, ${n} item`);updateServiceQuote();updateWiringSelection();}
 function add(id){
  if(!find(id))return;const item=selection.find(x=>x.id===id);
  const limit=allowsDecimalQuantity(find(id))?99999:99;if(item&&Number(item.quantity)+1>limit){toast('Kuantiti maksimum telah dicapai.');return;}
@@ -93,7 +93,7 @@ function add(id){
  if(currentPage==='aircond-service'&&find(id).sector==='service'){
   confirmAddedButton(id);
   toast(`Ditambah ke sebut harga. Kuantiti servis ini: ${selection.find(item=>item.id===id).quantity} unit.`);
- }else{if((currentPage==='wiring'&&find(id).sector==='wiring')||currentPage==='cctv-accessories')confirmAddedButton(id);toast('Ditambah ke sebut harga.');}
+ }else{if(currentPage==='wiring'&&find(id).sector==='wiring')confirmAddedButton(id);toast('Ditambah ke sebut harga.');}
  if(currentPage==='enquiry')renderEnquiry();
 }
 function sectionProducts(){return products.filter(p=>p.sector===sector);}
@@ -239,20 +239,6 @@ function updateWiringSelection(){
  root.classList.toggle('has-wiring-selection',!!items.length);
 }
 function aircondNav(active){return `<a class="quick-tab ${active==='catalog'?'active':''}" href="#aircond" ${active==='catalog'?'aria-current="page"':''}>Katalog aircond</a><a class="quick-tab ${active==='service'?'active':''}" href="#aircond-service" ${active==='service'?'aria-current="page"':''}>Servis &amp; cucian</a>`;}
-function cctvNav(active){return `<a class="quick-tab ${active==='catalog'?'active':''}" href="#cctv" ${active==='catalog'?'aria-current="page"':''}>Kamera</a><a class="quick-tab ${active==='accessories'?'active':''}" href="#cctv-accessories" ${active==='accessories'?'aria-current="page"':''}>DVR, NVR &amp; aksesori</a>`;}
-function renderAccessories(){
- $('#page-cctv-accessories').innerHTML=`<div class="pageheading"><h1>DVR, NVR &amp; aksesori CCTV</h1><div class="pageheading-actions"><a class="button dark" href="#enquiry" aria-label="Buka sebut harga" title="Buka sebut harga">${icon('file')}<span class="quote-action-label">Buka sebut harga</span><span id="accessories-quote-count" class="count">${selection.length}</span></a></div></div>
-  <nav class="quick-tabs aircond-sections" aria-label="Bahagian CCTV">${cctvNav('accessories')}</nav>
-  <p class="cctv-accessory-intro">Pilih recorder, kad storan atau bekalan kuasa. Tekan + untuk tambah ke sebut harga.</p>
-  ${CCTV_ACCESSORY_GROUPS.map(group=>`<section class="cctv-accessory-group" aria-labelledby="accessory-group-${group.id}"><h2 id="accessory-group-${group.id}">${icon(group.icon)}${esc(group.name)}</h2><p>${esc(group.description)}</p><div class="cctv-accessory-list">${CCTV_ACCESSORIES.filter(p=>p.groupId===group.id).map(p=>`<article class="cctv-accessory-row" data-accessory-id="${p.id}"><div><h3>${esc(p.model)}</h3>${group.id==='recorders'?`<p>${esc(p.summary)}</p>`:''}</div><span class="cctv-accessory-price">${money(p.price.amount)}${p.price.amount===null?'':'<small>/ unit</small>'}</span><button class="cctv-accessory-add" data-add="${p.id}" aria-label="Tambah ${esc(p.model)} ke sebut harga"><span class="cctv-accessory-plus">${icon('plus')}</span><span class="cctv-accessory-check">${icon('check')}</span><span class="cctv-accessory-quantity" hidden></span></button></article>`).join('')}</div></section>`).join('')}`;
-}
-function updateAccessoriesSelection(){
- for(const button of $$('#page-cctv-accessories [data-add]')){
-  const product=find(button.dataset.add),quantity=selection.find(item=>item.id===product.id)?.quantity,badge=button.querySelector('.cctv-accessory-quantity');
-  badge.hidden=!quantity;badge.textContent=quantity||'';
-  button.setAttribute('aria-label',`Tambah ${product.model} ke sebut harga`+(quantity?`. Sudah ${quantity} unit ditambah; tekan untuk tambah lagi.`:''));
- }
-}
 function renderAircondService(){
  const methods=SERVICE_TYPES.map(type=>`<th id="service-method-${type.id}" scope="col">${type.name.split(' ').map(word=>`<span>${esc(word)}</span>`).join(' ')}</th>`).join('');
  const groups=SERVICE_GROUPS.map(group=>`<tbody aria-labelledby="service-group-${group.id}">
@@ -322,7 +308,10 @@ async function downloadPdf(kind,button){
  finally{button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=markup;}
 }
 function renderExtras(){
- $('#page-extras').innerHTML=`<div class="pageheading"><div><h1>Caj tambahan</h1></div><div class="pageheading-actions"><a class="button dark" href="#enquiry" aria-label="Buka sebut harga" title="Buka sebut harga">${icon('file')}<span class="quote-action-label">Buka sebut harga</span><span id="extras-quote-count" class="count">0</span></a></div></div><div class="wiring-grid extras-grid">${EXTRAS.map(p=>`<article class="service-card"><span class="service-icon">${svg('wiring')}</span><h2>${esc(p.model)}</h2><p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}">Tambah ke sebut harga</button></article>`).join('')}</div>`;
+ const cards=items=>items.map(p=>`<article class="service-card" data-extra-id="${p.id}"><span class="service-icon">${p.wholeUnits?icon(p.groupId==='power'?'bolt':'storage'):svg('wiring')}</span><h3>${esc(p.model)}</h3>${p.groupId==='recorders'?`<p>${esc(p.summary)}</p>`:''}<p class="quote-only">${esc(p.rateLabel)}</p><button class="button outline" data-add="${p.id}" aria-label="Tambah ${esc(p.model)} ke sebut harga">Tambah ke sebut harga</button></article>`).join('');
+ $('#page-extras').innerHTML=`<div class="pageheading"><div><h1>Caj tambahan</h1></div><div class="pageheading-actions"><a class="button dark" href="#enquiry" aria-label="Buka sebut harga" title="Buka sebut harga">${icon('file')}<span class="quote-action-label">Buka sebut harga</span><span id="extras-quote-count" class="count">0</span></a></div></div>
+  <section class="extras-section" aria-labelledby="extras-components-heading"><h2 id="extras-components-heading">Komponen CCTV</h2><div class="wiring-grid extras-grid">${cards(CCTV_ACCESSORIES)}</div></section>
+  <section class="extras-section" aria-labelledby="extras-charges-heading"><h2 id="extras-charges-heading">Pemasangan &amp; caj lain</h2><div class="wiring-grid extras-grid">${cards(ADDITIONAL_CHARGES)}</div></section>`;
 }
 let filterScroll=null;
 function openFilters(){
@@ -343,23 +332,21 @@ function syncFilterPosition(){
  if(!matchMedia('(max-width:800px)').matches){closeFilters();const panel=$('#filter-panel'),layout=$('.catalog-layout');if(panel.parentElement!==layout)layout.prepend(panel);}
 }
 function navigate(){
- const route=location.hash.slice(1),requested=route==='quote'?'enquiry':route==='installation'?'extras':route==='services'?'aircond-service':route,allowed=['cctv','cctv-accessories','aircond','aircond-service','wiring','extras','enquiry'];currentPage=allowed.includes(requested)?requested:'cctv';
- closeFilters();$$('main>.page').forEach(el=>el.hidden=true);$$('.navitem').forEach(el=>{const active=el.dataset.page===(currentPage==='aircond-service'?'aircond':currentPage==='cctv-accessories'?'cctv':currentPage);el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
+ const route=location.hash.slice(1),requested=route==='quote'?'enquiry':['installation','cctv-accessories'].includes(route)?'extras':route==='services'?'aircond-service':route,allowed=['cctv','aircond','aircond-service','wiring','extras','enquiry'];currentPage=allowed.includes(requested)?requested:'cctv';
+ closeFilters();$$('main>.page').forEach(el=>el.hidden=true);$$('.navitem').forEach(el=>{const active=el.dataset.page===(currentPage==='aircond-service'?'aircond':currentPage);el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
  if(['cctv','aircond'].includes(currentPage)){
   if(sector!==currentPage){sector=currentPage;resetFilters();}
   const ac=sector==='aircond',ps=sectionProducts();$('#page-catalog').hidden=false;
   $('#catalog-heading').textContent=ac?'Pilih aircond yang sesuai.':'Pilih CCTV yang sesuai.';
   $('#aircond-sections').hidden=!ac;$('#aircond-sections').innerHTML=ac?aircondNav('catalog'):'';
-  $('#cctv-sections').hidden=ac;$('#cctv-sections').innerHTML=ac?'':cctvNav('catalog');
   $('#sort option[value="resolution"]').textContent=ac?'Capacity: high to low':'Resolution: high to low';
   $('#model-stat').textContent=ps.length;$('#model-stat-label').textContent=ac?'pilihan HP':'model';$('#brand-stat').textContent=new Set(ps.map(p=>p.brand)).size;
   renderFilterGroups();renderCatalog();syncFilterPosition();
- }else if(currentPage==='cctv-accessories'){if(sector!=='cctv'){sector='cctv';resetFilters();}$('#page-cctv-accessories').hidden=false;renderAccessories();}
- else if(currentPage==='aircond-service'){if(sector!=='aircond'){sector='aircond';resetFilters();}$('#page-aircond-service').hidden=false;renderAircondService();}
+ }else if(currentPage==='aircond-service'){if(sector!=='aircond'){sector='aircond';resetFilters();}$('#page-aircond-service').hidden=false;renderAircondService();}
  else if(currentPage==='wiring'){sector='wiring';$('#page-wiring').hidden=false;renderWiring();}
  else if(currentPage==='extras'){$('#page-extras').hidden=false;renderExtras();}
  else{$('#page-enquiry').hidden=false;renderEnquiry();}
- updateCounts();document.title=`AWC | ${ {cctv:'Katalog CCTV','cctv-accessories':'DVR, NVR & Aksesori CCTV',aircond:'Katalog Aircond','aircond-service':'Servis & Cucian Aircond',wiring:'Servis Wiring',extras:'Caj Tambahan',enquiry:'Sebut Harga'}[currentPage]}`;
+ updateCounts();document.title=`AWC | ${ {cctv:'Katalog CCTV',aircond:'Katalog Aircond','aircond-service':'Servis & Cucian Aircond',wiring:'Servis Wiring',extras:'Caj Tambahan',enquiry:'Sebut Harga'}[currentPage]}`;
 }
 document.addEventListener('click',event=>{
  if(event.target.closest('.skip')){
@@ -447,5 +434,5 @@ document.addEventListener('error',event=>{const img=event.target;if(img.tagName=
 try{
  $$('[data-icon]').forEach(el=>{el.outerHTML=icon(el.dataset.icon);});
  const responses=await Promise.all(['cctv.json','aircond.json'].map(url=>fetch(url)));if(responses.some(r=>!r.ok))throw Error('Catalog response unavailable');
- const catalogs=await Promise.all(responses.map(r=>r.json()));products=[...catalogs[0].products,...catalogs[1].products,...wiring,...EXTRAS,...AIRCOND_SERVICES,...CCTV_ACCESSORIES];restore();$('#loading').hidden=true;navigate();renderCompareTray();
+ const catalogs=await Promise.all(responses.map(r=>r.json()));products=[...catalogs[0].products,...catalogs[1].products,...wiring,...EXTRAS,...AIRCOND_SERVICES];restore();$('#loading').hidden=true;navigate();renderCompareTray();
 }catch(error){$('#loading').hidden=true;$('#fatal').hidden=false;console.error('Catalog could not load.');}
