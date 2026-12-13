@@ -6,22 +6,23 @@ import {normalizeQuote,customProduct} from '../dist/customer-drafts.mjs';
 import {AIRCOND_SERVICES,serviceId} from '../dist/aircond-services.mjs';
 import {WIRING_PRODUCTS,WIRING_GROUPS,WIRING_CABLE_OPTIONS,LEGACY_WIRING} from '../dist/wiring-services.mjs';
 import {quoteText} from '../dist/customer-quote-ui.mjs';
-import {quotationDefinition,wiringPricelistDefinition} from '../dist/customer-pdf.mjs';
+import {quotationDefinition,wiringPricelistDefinition,catalogDefinition} from '../dist/customer-pdf.mjs';
+import {CCTV_ACCESSORIES} from '../dist/cctv-accessories.mjs';
 import {WIRING_ROWS,newWiringState,getWiringView,wiringSelectionText} from '../dist/wiring-browser.mjs';
 const cctv=JSON.parse(readFileSync(new URL('../dist/cctv.json',import.meta.url),'utf8')).products;
 const aircond=JSON.parse(readFileSync(new URL('../dist/aircond.json',import.meta.url),'utf8')).products;
 const camera=cctv.find(p=>p.id==='tapo-c220'),ac=aircond.find(p=>p.series==='MSGD 3 STAR'&&p.hp===1);
 const wiring={id:'wiring-pending',model:'Wiring',sector:'wiring',price:{amount:null},scope:'Semak tapak'};
-const lookup=id=>[...cctv,...aircond,...EXTRAS,...AIRCOND_SERVICES,...WIRING_PRODUCTS,...LEGACY_WIRING,wiring].find(p=>p.id===id);
+const lookup=id=>[...cctv,...aircond,...EXTRAS,...AIRCOND_SERVICES,...WIRING_PRODUCTS,...LEGACY_WIRING,...CCTV_ACCESSORIES,wiring].find(p=>p.id===id);
 test('CCTV selling amount and additional charge total with aircond labour included once',()=>{
- assert.equal(camera.price.amount,173.75);
+ assert.equal(camera.price.amount,175);
  const result=calculateSelection([{id:camera.id,quantity:2},{id:'extra-plug',quantity:1},{id:ac.id,quantity:1}],lookup);
- assert.equal(result.complete,true);assert.equal(result.subtotal,1617.5);
+ assert.equal(result.complete,true);assert.equal(result.subtotal,1620);
  assert.equal(result.lines[2].sellingRate,1150);
 });
 test('unknown or cleared prices remain pending and cannot become zero',()=>{
  const result=calculateSelection([{id:camera.id,quantity:1},{id:wiring.id,quantity:1},{id:'extra-cable',quantity:10}],lookup);
- assert.equal(result.complete,false);assert.equal(result.pending,2);assert.equal(result.subtotal,173.75);assert.equal(result.lines[1].total,null);
+ assert.equal(result.complete,false);assert.equal(result.pending,2);assert.equal(result.subtotal,175);assert.equal(result.lines[1].total,null);
  assert.equal(calculateSelection([{id:camera.id,quantity:1,sellingRate:null}],lookup).lines[0].total,null);
 });
 test('direct sale overrides and decimal material quantities round at line level',()=>{
@@ -160,4 +161,27 @@ test('wiring PDF includes every service, all cable grades, units and reference p
  assert(contents.includes('RM400 - RM1,000 ialah anggaran upah pengurusan kontraktor sahaja'));
  assert(contents.includes('deposit keselamatan dan duti setem adalah berasingan'));
  assert.equal(definition.content.filter(item=>item.link).length,3);
+});
+
+test('CCTV accessories restore in drafts, use whole units and leave recorder prices pending',()=>{
+ const items=[{id:'tapo-c220',quantity:1},...CCTV_ACCESSORIES.map(p=>({id:p.id,quantity:1}))];
+ const result=calculateSelection(items,lookup);
+ assert.equal(result.subtotal,1310);assert.equal(result.pending,2);assert.equal(result.complete,false);
+ assert(result.lines.filter(l=>['cctv-dvr','cctv-nvr'].includes(l.id)).every(l=>l.total===null&&l.pricingNote.includes('channel')));
+ assert.equal(calculateSelection([{id:'cctv-microsd-64gb',quantity:1.5}],lookup).complete,false);
+ const confirmed=items.map(item=>({...item,sellingRate:lookup(item.id).price.amount??300}));
+ const restored=normalizeQuote({items:confirmed},lookup);
+ assert.equal(restored.items.length,10);assert.equal(calculateSelection(restored.items,lookup).subtotal,1910);
+ const snapshot={calculation:result,customer:{name:'Test',location:'Test'},reference:'AWC-TEST',date:'13 Disember 2026'};
+ for(const output of [quoteText(snapshot),JSON.stringify(quotationDefinition(snapshot,'logo'))]){
+  for(const name of ['DVR','NVR','MicroSD 512GB','Power supply 12V 20A'])assert(output.includes(name));
+ }
+});
+
+test('CCTV catalog PDF includes accessories and keeps aircond export separate',()=>{
+ const catalog=catalogDefinition('Katalog CCTV',cctv,'13 Disember 2026','logo',{});
+ const table=catalog.content.at(-1).table;
+ assert.equal(table.body.length,10);assert.match(JSON.stringify(table),/Ikut sebut harga/);
+ assert(CCTV_ACCESSORIES.every(product=>JSON.stringify(table).includes(product.model)));
+ assert.equal(catalogDefinition('Katalog Aircond',aircond,'13 Disember 2026','logo',{}).content.length,3);
 });

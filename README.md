@@ -12,7 +12,9 @@ Open http://127.0.0.1:5174. Use `npm test` to check quotation calculations and s
 
 The website files are in `dist/`. They can be served by any static web server. This repository does not contain an automatic deployment workflow or ChatGPT hosting configuration.
 
-The catalog contains 65 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. All product options have locally stored images with official manufacturer source references. Air-conditioning images illustrate the manufacturer series; generic catalog names are not treated as verified model codes.
+The catalog contains 74 CCTV models and 70 air-conditioning options, with filtering, product details, comparisons and PDF catalog downloads. All camera and air-conditioning options have locally stored images with official manufacturer source references. Air-conditioning images illustrate the manufacturer series; generic catalog names are not treated as verified model codes.
+
+CCTV > DVR, NVR & aksesori lists recorder options, four MicroSD capacities and three 12V power supplies. Accessories use the supplied selling prices and can be added to quotations and saved drafts. DVR/NVR models, channel counts, HDD and selling prices remain to be confirmed. The CCTV catalog PDF includes the complete accessories list. Tapo C410 is separate from the solar C410 KIT; C260 keeps its official 8MP/4K specification with the supplied RM290 selling price.
 
 Wiring lists 59 services in seven groups, with 81 options across Biasa, SIRIM and Spesifikasi JKR cable choices. Search supports common Malay and English terms; category filters, sorting, 6/12/24-item pages and a selected-only view help customers find services without a continuous list. Service explanations and the TNB guide expand when needed. Keyboard focus stays in search/filter controls, paging returns to the results heading, and the skip link keeps the current route. A quotation/search shortcut appears after wiring items are selected.
 

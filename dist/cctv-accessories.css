@@ -1,0 +1,27 @@
+.cctv-accessory-intro{font-size:16px;line-height:1.65;color:var(--secondary);margin:20px 0 28px;max-width:760px}
+.cctv-accessory-group{margin:0 0 30px}
+.cctv-accessory-group h2{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:8px}
+.cctv-accessory-group>p{font-size:16px;line-height:1.6;color:var(--secondary);margin-bottom:16px;max-width:820px}
+.cctv-accessory-list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cctv-accessory-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,200px) 44px;gap:24px;align-items:center;padding:18px 22px}
+.cctv-accessory-row+.cctv-accessory-row{border-top:1px solid var(--line)}
+.cctv-accessory-row h3{font-size:17px;line-height:1.5}
+.cctv-accessory-row p{font-size:15px;line-height:1.6;color:var(--secondary);margin-top:4px}
+.cctv-accessory-price{font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;line-height:1.5}
+.cctv-accessory-price small{display:block;font-size:14px;font-weight:400;color:var(--secondary)}
+.cctv-accessory-add{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);cursor:pointer}
+.cctv-accessory-add:hover{background:var(--light)}
+.cctv-accessory-add:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.cctv-accessory-check{display:none}
+.cctv-accessory-add.is-confirmed .cctv-accessory-plus{display:none}
+.cctv-accessory-add.is-confirmed .cctv-accessory-check{display:flex}
+.cctv-accessory-quantity{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:1px 4px;border:1px solid var(--line);border-radius:11px;background:var(--mint);color:var(--ink);font-size:13px;font-weight:700;line-height:18px}
+@media(max-width:600px){
+ .cctv-accessory-row{grid-template-columns:minmax(0,1fr) 44px;gap:12px 18px;padding:18px 16px}
+ .cctv-accessory-row>div{grid-column:1/-1}
+ .cctv-accessory-price{text-align:left}
+ .cctv-accessory-row .cctv-accessory-add{grid-column:2;grid-row:2}
+ #page-cctv-accessories .pageheading-actions .button{width:44px;height:44px;min-width:44px;padding:0;position:relative}
+ #page-cctv-accessories .quote-action-label{display:none}
+ #page-cctv-accessories .pageheading-actions .count{position:absolute;right:-7px;top:-8px}
+}
