@@ -10,7 +10,7 @@ const {EXTRAS,ADDITIONAL_CHARGES}=await import('../dist/customer-quote.mjs');
 const {AIRCOND_SERVICES,SERVICE_GROUPS}=await import('../dist/aircond-services.mjs');
 const {WIRING_PRODUCTS,WIRING_GROUPS,LEGACY_WIRING}=await import('../dist/wiring-services.mjs');
 const {CCTV_ACCESSORIES}=await import('../dist/cctv-accessories.mjs');
-assert.equal(cctv.length,74);assert.equal(aircond.length,70);
+assert.equal(cctv.length,77);assert.equal(aircond.length,70);
 const ids=new Set(),blocked=/^(?:dtp|rrp|packages|supplier.*|.*cost|margin|materialReference|legacyModels|modelCorrections|installerNotes|suggestedPrice|priceStatus|addons)$/i;
 function inspect(value){if(!value||typeof value!=='object')return;for(const [key,item]of Object.entries(value)){assert(!blocked.test(key),'Internal field in customer data: '+key);inspect(item);}}
 const schemas={cctv:new Set(['id','brand','model','category','mp','resolutionLabel','form','useCase','summary','ai','audio','nightVision','panTilt','officialUrl','specs','image','tags','customer','sector','price','specSourceUrl','datasheetUrl','imageProof']),aircond:new Set(['id','brand','model','series','hp','inverter','category','sector','image','price','installationLabour','baseTotal','summary','modelNote','matchNote','officialUrl','imageProof'])};

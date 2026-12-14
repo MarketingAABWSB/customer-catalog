@@ -1817,9 +1817,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": 331.25,
+        "amount": 315,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-14",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "specSourceUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tapo-c400-kit/",
@@ -2007,9 +2007,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": 211.25,
+        "amount": 225,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-14",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "specSourceUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tapo-c500/",
@@ -2071,9 +2071,9 @@
       },
       "sector": "cctv",
       "price": {
-        "amount": 336.25,
+        "amount": 325,
         "label": "Jual/unit",
-        "date": "2026-12-06",
+        "date": "2026-12-14",
         "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
       },
       "specSourceUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tapo-c501gw/",
@@ -4539,6 +4539,173 @@
         "depictedModel": "Tapo C410",
         "checkedAt": "2026-12-13",
         "sha256": "d3a72596b17e93c1cbd78583cea149536674b46941fbf648698d15589ad10404"
+      }
+    },
+    {
+      "id": "tapo-tc80-kit",
+      "brand": "Tapo",
+      "model": "Tapo TC80 KIT",
+      "category": "Solar Kit",
+      "mp": 2,
+      "resolutionLabel": "2MP",
+      "form": "Solar",
+      "useCase": "Anjung, halaman atau kawasan luar premis.",
+      "summary": "2MP solar kit; Wi-Fi 2.4 GHz, microSD sehingga 512GB, IP65.",
+      "ai": "Motion Detection · Person Detection",
+      "audio": "Two-Way Audio",
+      "nightVision": "2 × 850 nm IR LEDs (32.8 ft / 10 m) · Color Night Vision",
+      "panTilt": "Kamera tetap; sudut pandang 116.7° diagonal, 99.7° mendatar, 53.8° menegak.",
+      "officialUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc80-kit/",
+      "specSourceUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc80-kit/",
+      "specs": {
+        "resolution": "1080P 2MP (1920×1080 px)",
+        "connectivity": "IEEE 802.11b/g/n, 2.4 GHz Wi-Fi",
+        "power": "Solar Panel · Built-in Rechargeable Lithium-ion Battery",
+        "storage": "MicroSD Card Slot on Camera (Up to 512 GB)",
+        "nightVision": "2 × 850 nm IR LEDs (32.8 ft / 10 m) · Color Night Vision",
+        "audio": "Two-Way Audio",
+        "ai": "Motion Detection · Person Detection",
+        "coverage": "Kamera tetap; sudut pandang 116.7° diagonal, 99.7° mendatar, 53.8° menegak.",
+        "lens": "Focal Length: 3.16mm ±5% · Aperture: F1.6±5% · Field of View: 116.7±3° (Diagonal), 99.7±3° (Horizontal), 53.8±3°(Vertical)",
+        "frameRate": "15fps",
+        "protocols": "RTSP: No · ONVIF: No",
+        "weather": "IP65"
+      },
+      "image": "assets/tapo-tc80-kit.jpg",
+      "tags": [
+        "Wi-Fi",
+        "Solar",
+        "Battery",
+        "Outdoor",
+        "Two-way audio",
+        "Colour night",
+        "Detection"
+      ],
+      "sector": "cctv",
+      "price": {
+        "amount": 335,
+        "label": "Jual/unit",
+        "date": "2026-12-14",
+        "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
+      },
+      "imageProof": {
+        "sourcePageUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc80-kit/",
+        "sourceAssetUrl": "https://static.tp-link.com/upload/image-line/Tapo-C400-KIT_GI_01-2_normal_20250717094456e.jpg",
+        "match": "exact_model",
+        "depictedModel": "Tapo TC80 KIT",
+        "checkedAt": "2026-12-14",
+        "sha256": "c878b17fad2fdfbc7f954d5d6b2740f0d57ea373ca7413f917fa88659ecbe490"
+      }
+    },
+    {
+      "id": "tapo-tc40",
+      "brand": "Tapo",
+      "model": "Tapo TC40",
+      "category": "Outdoor Wi-Fi",
+      "mp": 2,
+      "resolutionLabel": "2MP",
+      "form": "Pan/Tilt",
+      "useCase": "Anjung, halaman atau kawasan luar premis.",
+      "summary": "2MP outdoor pan/tilt; Wi-Fi 2.4 GHz, microSD sehingga 512GB, IP65. Fungsi malam bergantung pada versi.",
+      "ai": "Motion detection · Person detection",
+      "audio": "Two-Way Audio with Noise Cancellation",
+      "nightVision": "V2: IR 850 nm sehingga 29.9 m + colour night vision. V1: IR sehingga 30 m.",
+      "panTilt": "Pan Mechanical Range: 340° (360° Pan Coverage) · Tilt Mechanical Range: 90°(132° Tilt Coverage)",
+      "officialUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc40/",
+      "specSourceUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc40/",
+      "specs": {
+        "resolution": "1920 x 1080px",
+        "connectivity": "IEEE 802.11b/g/n, 2.4 GHz Wi-Fi",
+        "power": "Adapter DC disertakan; sahkan voltan pada label unit mengikut versi perkakasan.",
+        "storage": "MicroSD Card Slot on Camera (Up to 512 GB)",
+        "nightVision": "V2: IR 850 nm sehingga 29.9 m + colour night vision. V1: IR sehingga 30 m.",
+        "audio": "Two-Way Audio with Noise Cancellation",
+        "ai": "Motion detection · Person detection",
+        "coverage": "Pan Mechanical Range: 340° (360° Pan Coverage) · Tilt Mechanical Range: 90°(132° Tilt Coverage)",
+        "lens": "Focal Length: 3.89mm · Field of View:  85.5°(Diagonal), 73.5°(Horizontal)，41°(Vertical)",
+        "frameRate": "V2: 30 fps · V1: 15 fps",
+        "protocols": "RTSP: Yes · ONVIF: Yes",
+        "weather": "IP65"
+      },
+      "image": "assets/tapo-tc40.jpg",
+      "tags": [
+        "Wi-Fi",
+        "Outdoor",
+        "Pan/tilt",
+        "Two-way audio",
+        "Colour night",
+        "Detection"
+      ],
+      "sector": "cctv",
+      "price": {
+        "amount": 245,
+        "label": "Jual/unit",
+        "date": "2026-12-14",
+        "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
+      },
+      "imageProof": {
+        "sourcePageUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc40/",
+        "sourceAssetUrl": "https://static.tp-link.com/upload/image-line/Tapo_TC40_EU_2.0_overview_2406_English_01-1_normal_20240730070132i.jpg",
+        "match": "exact_model",
+        "depictedModel": "Tapo TC40",
+        "checkedAt": "2026-12-14",
+        "sha256": "601752740380cf6866fd47dffa10c5793c33050c669aeef5e25f06512535f089"
+      }
+    },
+    {
+      "id": "tapo-tc40gw",
+      "brand": "Tapo",
+      "model": "Tapo TC40GW",
+      "category": "Outdoor 4G / PoE",
+      "mp": 2,
+      "resolutionLabel": "2MP",
+      "form": "Pan/Tilt",
+      "useCase": "Ladang, tapak projek atau lokasi tanpa Wi-Fi dengan liputan selular yang sesuai.",
+      "summary": "2MP outdoor 4G LTE atau LAN; PoE 802.3af/at, microSD sehingga 512GB, IP66. SIM dan pelan data berasingan.",
+      "ai": "Motion Detection · Person Detection · Pet Detection · Vehicle Detection · Tamper Detection · Line-Crossing Detection · Meow Detection · Bark Detection · Glass-Breaking Detection",
+      "audio": "Two-Way Audio with Noise Cancellation",
+      "nightVision": "850 nm IR LED (98 ft / 29.9 m), starlight color night vision",
+      "panTilt": "Pan Mechanical Range: 340° (360° Pan Coverage) · Tilt Mechanical Range: 90°(149° Tilt Coverage)",
+      "officialUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc40gw/",
+      "specSourceUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc40gw/",
+      "specs": {
+        "resolution": "1920 × 1080 px",
+        "connectivity": "3G/4G LTE atau Ethernet LAN.",
+        "power": "12V DC Power Adapter · PoE: 802.3 af/at",
+        "storage": "MicroSD Card Slot on Camera (Up to 512 GB)",
+        "nightVision": "850 nm IR LED (98 ft / 29.9 m), starlight color night vision",
+        "audio": "Two-Way Audio with Noise Cancellation",
+        "ai": "Motion Detection · Person Detection · Pet Detection · Vehicle Detection · Tamper Detection · Line-Crossing Detection · Meow Detection · Bark Detection · Glass-Breaking Detection",
+        "coverage": "Pan Mechanical Range: 340° (360° Pan Coverage) · Tilt Mechanical Range: 90°(149° Tilt Coverage)",
+        "lens": "Focal Length: 3.17 mm · Aperture: F1.65 · Field of View: 122° (Diagonal), 105°(Horizontal), 59°(Vertical)",
+        "frameRate": "15/20/25/30 fps",
+        "protocols": "RTSP: Yes · ONVIF: YES (Only Available in Ethernet Mode)",
+        "weather": "IP66"
+      },
+      "image": "assets/tapo-tc40gw.jpg",
+      "tags": [
+        "PoE",
+        "4G",
+        "Outdoor",
+        "Pan/tilt",
+        "Two-way audio",
+        "Colour night",
+        "Detection"
+      ],
+      "sector": "cctv",
+      "price": {
+        "amount": 325,
+        "label": "Jual/unit",
+        "date": "2026-12-14",
+        "note": "Kamera / kit sahaja. Pemasangan, storan dan bahan tambahan mengikut skop sebut harga."
+      },
+      "imageProof": {
+        "sourcePageUrl": "https://www.tp-link.com/my/home-networking/cloud-camera/tc40gw/",
+        "sourceAssetUrl": "https://static.tp-link.com/upload/image-line/TC40GW_EU_1.0_overview_01_normal_20240924070545e.jpg",
+        "match": "exact_model",
+        "depictedModel": "Tapo TC40GW",
+        "checkedAt": "2026-12-14",
+        "sha256": "9dcf45cff91c123629b3409a3be239f803f66cb00659ede6f4a7d39634ea4e1f"
       }
     }
   ]
